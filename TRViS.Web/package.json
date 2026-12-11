@@ -1,0 +1,37 @@
+{
+  "name": "trvis-web-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "predev": "npm run build -w @trvis/core && npm run build -w @trvis/dtac",
+    "dev": "npm run dev -w @trvis/web",
+    "build": "npm run build -w @trvis/core && npm run build -w @trvis/dtac && npm run build -w @trvis/web",
+    "build:pages": "VITE_BASE_PATH=/TRViS/ npm run build",
+    "typecheck": "npm run typecheck -w @trvis/core && npm run typecheck -w @trvis/dtac && npm run typecheck -w @trvis/web",
+    "pretest:e2e": "npm run build -w @trvis/core && npm run build -w @trvis/dtac",
+    "test:e2e": "playwright test",
+    "test:pages": "npm run build:pages && playwright test -c playwright.pages.config.ts",
+    "test:visual": "playwright test tests/visual.spec.ts",
+    "pretest:parity": "npm run build -w @trvis/core && npm run build -w @trvis/dtac",
+    "test:parity": "playwright test -c playwright.parity.config.ts",
+    "pretest:web-visual": "npm run build -w @trvis/core && npm run build -w @trvis/dtac",
+    "test:web-visual": "TRVIS_VISUAL_TARGET=web playwright test -c playwright.parity.config.ts",
+    "update:web-baselines": "node parity/update-web-baselines.mjs",
+    "archive:parity": "node parity/archive-evidence.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "pngjs": "^7.0.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2"
+  }
+}

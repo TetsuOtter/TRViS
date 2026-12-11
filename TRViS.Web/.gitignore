@@ -1,0 +1,6 @@
+node_modules/
+packages/*/dist/
+apps/*/dist/
+playwright-report/
+test-results/
+parity/evidence/
