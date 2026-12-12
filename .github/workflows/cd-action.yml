@@ -276,10 +276,7 @@ jobs:
     if: |
       !failure()
       && !cancelled()
-      && (
-        github.event_name != 'pull_request'
-        || github.event.pull_request.draft == false
-      )
+      && github.event_name != 'pull_request'
     needs:
       - build-ios
     runs-on: macos-26
@@ -301,10 +298,7 @@ jobs:
     if: |
       !failure()
       && !cancelled()
-      && (
-        github.event_name != 'pull_request'
-        || github.event.pull_request.draft == false
-      )
+      && github.event_name != 'pull_request'
     needs:
       - build-mac
     runs-on: macos-26
