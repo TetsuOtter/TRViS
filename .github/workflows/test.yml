@@ -11,6 +11,10 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      # These net10.0 test projects do not use MAUI workloads. Avoid resolving
+      # the app's pinned workload set from global.json in this isolated SDK.
+      MSBuildEnableWorkloadResolver: false
 
     steps:
       - name: Checkout code
