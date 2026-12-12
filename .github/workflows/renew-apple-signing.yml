@@ -1,0 +1,63 @@
+name: Renew Apple signing assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Check certificate expiry only; do not issue or update secrets"
+        required: true
+        default: true
+        type: boolean
+  schedule:
+    - cron: "17 9 1 * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: renew-apple-signing
+  cancel-in-progress: false
+
+jobs:
+  renew:
+    runs-on: macos-26
+    timeout-minutes: 20
+    environment: apple-signing-renewal
+    env:
+      ASC_ISSUER_ID: ${{ secrets.APPSTORECONNECT_ISSUER_ID }}
+      ASC_KEY_ID: ${{ secrets.APPSTORECONNECT_KEY_ID }}
+      GH_REPOSITORY: ${{ github.repository }}
+      IOS_PROFILE_NAME: ${{ secrets.CODESIGN_PROVISION_NAME_IOS }}
+      MAC_PROFILE_NAME: ${{ secrets.CODESIGN_PROVISION_NAME_MAC }}
+      APPLE_BUNDLE_ID: dev.t0r.trvis
+      RENEW_WITHIN_DAYS: "45"
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install API client dependency
+        run: python -m pip install --disable-pip-version-check PyJWT[crypto]
+      - name: Write App Store Connect private key
+        env:
+          ASC_PRIVATE_KEY: ${{ secrets.APPSTORECONNECT_PRIVATE_KEY }}
+        run: |
+          umask 077
+          printf '%s' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/AuthKey.p8"
+          echo "ASC_PRIVATE_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+      - name: Install GitHub CLI
+        run: brew install gh
+      - name: Create short-lived GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-secrets: write
+      - name: Renew certificates and update Actions secrets
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: python scripts/apple-signing-renewal.py
