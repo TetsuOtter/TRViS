@@ -41,6 +41,8 @@ runs:
     - uses: actions/checkout@v6
 
     - uses: actions/setup-dotnet@v5
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
       with:
         dotnet-version: ${{ inputs.SDK_VERSION }}
     - name: Install dotnet workloads

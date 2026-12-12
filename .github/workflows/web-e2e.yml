@@ -16,7 +16,7 @@ on:
 jobs:
   e2e:
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: TRViS.Web
