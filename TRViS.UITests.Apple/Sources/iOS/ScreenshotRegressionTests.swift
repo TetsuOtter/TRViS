@@ -214,6 +214,20 @@ class ScreenshotRegressionTests: BaseUITestCase {
         let dtac = start.seedHorizontalTimetableAndOpenForTesting()
         dtac.switchToTimetableTab()
         settleUntilVisuallyStable(maxWait: 15.0)
+        // On iPhone the outer ScrollView can retain a 59 pt offset on the first
+        // fixture. A stable framebuffer alone does not imply the page is at top.
+        // Keep the screenshot state identical across the four theme/language combos.
+        if ScreenshotBaselineHelper.deviceClass == "iphone" {
+            let header = waitForElement(id: AutomationIds.DTAC.horizontalTimetableButton, timeout: 5)
+            XCTAssertNotNil(header, "Horizontal timetable button must exist in this fixture")
+            if let header, let scrollView = dtac.timetableScrollView() {
+                for _ in 0..<3 where !header.isHittable {
+                    scrollView.swipeDown()
+                    settle()
+                }
+                XCTAssertTrue(header.isHittable, "PageHeader must be visible before dtac-timetable capture")
+            }
+        }
         capture(screen: "dtac-timetable", theme: theme, lang: lang, failures: &failures)
 
         // Hako tab — tap and wait for the tab content to render. A fixed sleep

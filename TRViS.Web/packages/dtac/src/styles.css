@@ -1,0 +1,326 @@
+@import './HakoParts/hako.css';
+.trvis-viewer{color:var(--trvis-text,#20232a);background:var(--trvis-surface,#fff);border:1px solid var(--trvis-border,#dce0e7);border-radius:16px;overflow:hidden}
+.trvis-tabs{display:flex;gap:4px;padding:7px;background:var(--trvis-tabs,#e9ecf1);border-bottom:1px solid var(--trvis-border,#dce0e7)}
+.trvis-tabs button{appearance:none;border:0;border-radius:9px;padding:10px 22px;background:transparent;color:var(--trvis-muted,#687382);font:inherit;font-weight:650;cursor:pointer}
+.trvis-tabs button.active{background:var(--trvis-surface,#fff);color:var(--trvis-accent,#167449);box-shadow:0 1px 3px #0002}
+.trvis-tabs button:focus-visible{outline:2px solid var(--trvis-accent,#167449);outline-offset:2px}
+.trvis-train-meta{display:grid;grid-template-columns:1.35fr repeat(3,1fr);border-bottom:1px solid var(--trvis-border,#dce0e7)}
+.trvis-train-meta>div{min-height:83px;padding:15px 18px;border-right:1px solid var(--trvis-border,#dce0e7);display:flex;flex-direction:column;gap:6px;white-space:pre-line}
+.trvis-train-meta>div:last-child{border-right:0}.trvis-train-meta small{font-size:11px;font-weight:700;color:var(--trvis-muted,#687382)}.trvis-train-meta strong{font-size:26px;color:var(--trvis-accent,#167449);letter-spacing:.03em}.trvis-train-meta span{font-size:14px;font-weight:600}
+.trvis-summary{display:flex;gap:24px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--trvis-border,#dce0e7);font-size:13px}.trvis-summary b{margin-right:8px;color:var(--trvis-muted,#687382)}
+.trvis-table-scroll{overflow:auto;max-height:min(66vh,860px)}.trvis-timetable{border-collapse:collapse;width:100%;min-width:800px;text-align:left;font-variant-numeric:tabular-nums}.trvis-timetable thead{position:sticky;top:0;z-index:1;background:var(--trvis-table-head,#e8eee9)}.trvis-timetable th,.trvis-timetable td{padding:11px 10px;border-right:1px solid var(--trvis-border,#dce0e7);border-bottom:1px solid var(--trvis-border,#dce0e7);vertical-align:middle}.trvis-timetable th:last-child,.trvis-timetable td:last-child{border-right:0}.trvis-timetable thead th{text-align:center;font-size:12px;font-weight:700;white-space:nowrap}.trvis-timetable tbody th{font-weight:700;min-width:135px}.trvis-timetable tbody tr:nth-child(even){background:var(--trvis-alt,#f8faf9)}.trvis-timetable tbody tr.info{background:var(--trvis-info,#fff9e8)}.trvis-timetable tbody tr.pass{color:var(--trvis-muted,#687382)}.trvis-timetable .arrival{background:color-mix(in srgb,var(--trvis-accent,#167449) 8%,transparent)}.trvis-timetable .time{font-weight:700;font-size:17px;white-space:nowrap}.trvis-timetable .time small{font-size:10px}.trvis-timetable .drive-time,.trvis-timetable .limit{text-align:center;font-size:12px;white-space:nowrap}.trvis-timetable .remarks-cell{min-width:115px;font-size:12px;white-space:pre-line}.trvis-timetable tbody th small{display:block;font-size:10px;color:var(--trvis-muted,#687382)}.trvis-timetable .marker{display:inline-block;border:2px solid var(--trvis-accent,#167449);border-radius:6px;padding:3px 5px;font-size:11px;font-weight:700;white-space:nowrap}
+.trvis-section-heading{padding:22px 26px;border-bottom:1px solid var(--trvis-border,#dce0e7)}.trvis-section-heading h2{font-size:19px;margin:0}.trvis-section-heading p{margin:5px 0 0;color:var(--trvis-muted,#687382);font-size:13px}.trvis-chain{padding:18px 30px}.trvis-chain-item{display:flex;align-items:flex-start;gap:16px;position:relative;padding:0 0 25px}.trvis-chain-item:not(:last-child):before{content:"";position:absolute;top:31px;bottom:0;left:15px;width:2px;background:var(--trvis-border,#dce0e7)}.trvis-chain-index{z-index:1;width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--trvis-accent,#167449);color:white;font-size:13px;font-weight:700}.trvis-chain-content{display:flex;flex-direction:column;gap:4px;padding:2px 0}.trvis-chain-content strong{font-size:18px}.trvis-chain-content span{font-size:13px}.trvis-chain-content small,.trvis-hint{color:var(--trvis-muted,#687382)}.trvis-hint{padding:0 30px 25px;font-size:13px}
+.trvis-remark{margin:18px 26px;padding:16px 18px;background:var(--trvis-alt,#f8faf9);border:1px solid var(--trvis-border,#dce0e7);border-radius:10px}.trvis-remark h3{margin:0 0 8px;font-size:13px;color:var(--trvis-accent,#167449)}.trvis-remark p{margin:0;white-space:pre-wrap;line-height:1.65;font-size:14px}.trvis-empty{padding:35px;text-align:center;color:var(--trvis-muted,#687382)}
+@media(max-width:700px){.trvis-train-meta{grid-template-columns:repeat(2,1fr)}.trvis-train-meta>div:nth-child(2){border-right:0}.trvis-train-meta>div:nth-child(-n+2){border-bottom:1px solid var(--trvis-border,#dce0e7)}.trvis-tabs button{padding:9px 12px;font-size:13px}}
+.trvis-attachment{padding:18px;min-height:400px;display:grid;place-items:center}.trvis-attachment img{max-width:100%;max-height:75vh;object-fit:contain}.trvis-attachment iframe{width:100%;height:75vh;border:0}.trvis-attachment-link{padding:30px}.trvis-attachment-link a{color:var(--trvis-accent,#167449);font-weight:700}
+.trvis-timetable tbody tr.current{background:color-mix(in srgb,var(--trvis-accent,#167449) 23%,var(--trvis-surface,#fff));outline:2px solid var(--trvis-accent,#167449);outline-offset:-2px}
+.trvis-timetable .track-name{font-size:calc(var(--track-base-size,12px) * var(--track-scale,1))}
+.trvis-timetable tbody .info-text{text-align:left;letter-spacing:0;white-space:pre-line}
+.trvis-native-controls,.trvis-native-preface,.trvis-native-notes,.trvis-native-affix{display:none}
+.native-time{display:none}
+.native-bracket{display:none}
+@font-face{font-family:TRViS-iOS-Hiragino;src:local('Hiragino Sans W3');font-style:normal;font-weight:400}
+@font-face{font-family:TRViS-iOS-Hiragino;src:local('Hiragino Sans W6');font-style:normal;font-weight:700}
+@font-face{font-family:TRViS-Noto-JP;src:url('./NotoSansJP-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:TRViS-Noto-JP;src:url('./NotoSansJP-Bold.ttf') format('truetype');font-weight:700}
+@font-face{font-family:TRViS-Material;src:url('./MaterialIcons-Regular.ttf') format('truetype')}
+.trvis-affect-date{font-family:TRViS-iOS-Hiragino,'Hiragino Sans',sans-serif;font-size:20px;font-weight:400;line-height:1.2}
+.trvis-rich-color{color:var(--rich-light,inherit)}
+.trvis-rich-segment{font-synthesis:weight style}
+:root[data-theme="dark"] .trvis-rich-color{color:var(--rich-dark,inherit)}
+/* Remarks.xaml is shared by the timetable and Hako pages. Keep its geometry shared here too. */
+.trvis-hako .trvis-with-remarks.hako-notes{padding:11px 8px 0;background:#333;font-family:TRViS-iOS-Hiragino,'Hiragino Sans',sans-serif}
+.trvis-hako.remarks-open .trvis-with-remarks.hako-notes{padding:11px 8px 0}
+.trvis-hako:not(.remarks-open) .trvis-with-remarks.hako-notes{padding-top:11px}
+.trvis-with-remarks.hako-notes .remarks-heading,.trvis-hako.remarks-open .trvis-with-remarks.hako-notes .remarks-heading{display:block;height:auto;align-items:unset;margin:0 0 3px;padding:4px 8px;transform:translateY(-4.5px);font-family:'Hiragino Sans W6','Hiragino Sans',sans-serif;font-size:28px;line-height:normal}
+.trvis-with-remarks.hako-notes .remarks-heading strong{font-size:28px;letter-spacing:-.1px;font-weight:700}
+.trvis-with-remarks.hako-notes .remarks-heading button.native-open-toggle{float:right;display:grid;place-items:center;margin-left:0;width:40px;height:40px;padding:0;background:#fefefe;color:#aaa;border:0;border-radius:4px;box-shadow:1px 1px 2px #0006;transform:translate(0,1.5px)}
+.trvis-with-remarks.hako-notes .remarks-heading button.native-open-toggle span{display:block;font-family:TRViS-Material,sans-serif;font-size:40px;font-weight:400;line-height:1}
+.trvis-with-remarks.hako-notes .remarks-content{height:152px;padding:0 7px 7px;background:#fff;color:#333;line-height:1.2}
+:root[data-theme="dark"] .trvis-with-remarks.trvis-native-notes{background:#333}
+:root[data-theme="dark"] .trvis-with-remarks.trvis-native-notes .remarks-content{background:#252525}
+:root[data-theme="dark"] .trvis-with-remarks.hako-notes .remarks-heading button.native-open-toggle{background:#4a4a4a;color:#999}
+:root[data-theme="dark"] .trvis-with-remarks.hako-notes .remarks-content{background:#252525;color:#fff}
+@media(min-width:651px) and (max-width:850px),(min-width:851px) and (max-height:500px){
+  .trvis-viewer{border:0;border-radius:0;background:#fff;color:#111;-webkit-font-smoothing:antialiased}
+  .trvis-tabs{height:60px;padding:16px 12px 0;gap:16px;background:#eee;border:0}
+  .trvis-tabs button{height:44px;min-width:136px;background:#ddd;color:#111;border-radius:6px 6px 0 0;font-size:17px;box-shadow:none}
+  .trvis-tabs button.active{position:relative;background:#fff;color:#111;border-bottom:0;box-shadow:2px 2px 2px #0003}
+  .trvis-tabs button.active::before{content:"";position:absolute;left:8px;right:8px;bottom:0;height:4px;background:#008800}
+  .trvis-tabs button[data-renderer-id="hako"]{order:1;font-size:0}.trvis-tabs button[data-renderer-id="hako"]:after{content:"ハ　コ";font-size:17px}
+  .trvis-tabs button[data-renderer-id="vertical"]{order:2}.trvis-tabs button[data-renderer-id="remarks"],.trvis-tabs button[data-renderer-id="horizontal"]{display:none}
+  .trvis-tabs .trvis-native-affix{display:block;order:3;color:#777}
+  .trvis-native-controls{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-start;height:68px;padding:7px 12px;background:#fff;color:#333;gap:4px;font-size:17px}
+  .trvis-native-controls>span:first-child{flex:none;width:184px;padding-left:6px;line-height:1.1}
+  .trvis-native-controls button{flex:none;width:172px;height:50px;border:1px solid #ddd;border-radius:8px;background:#fff;box-shadow:0 2px 4px #0002;font-weight:700;font-size:20px;padding:8px 9px;white-space:nowrap;color:#333}
+  .trvis-native-controls button:disabled{opacity:1}
+  .trvis-native-controls button.native-start{background:linear-gradient(#00ba00,#006600);color:#fff}
+  .trvis-native-controls>.native-operation-switch{flex:none;box-sizing:border-box;width:125px;height:50px;display:grid;grid-template-columns:1fr 1fr;gap:0;white-space:nowrap;background:#004400;border-radius:5px;box-shadow:3px 3px 3px #0003;overflow:hidden}
+  .trvis-native-controls .native-operation-switch button{position:relative;box-sizing:border-box;width:auto;height:auto;min-width:0;border:0;border-radius:3px;padding:0;background:#ddd;box-shadow:3px 3px 3px #0003;color:#000;font-family:Helvetica,sans-serif;font-size:18px;font-weight:700;display:grid;place-items:center;overflow:hidden}
+  .trvis-native-controls .native-operation-switch button:first-child{margin:3px 3.5px 4px 3px}
+  .trvis-native-controls .native-operation-switch button:last-child{margin:4px 4.5px}
+  .trvis-native-controls .native-operation-switch button.active::before{content:"";position:absolute;inset:2.5px;border-radius:1px;background:#004400}
+  .trvis-native-controls .native-operation-switch button.active{color:#fff}
+  .trvis-native-controls .native-operation-switch button>span{position:relative;z-index:1}
+  .trvis-native-controls .native-operation-switch[data-enabled="true"] button{background:#fff}
+  .trvis-native-controls .native-operation-switch[data-enabled="true"] button.active::before{background:#004400}
+  .trvis-native-controls .native-operation-switch[data-enabled="false"] button{background:#ddd}
+  .trvis-native-controls>.native-open-toggle{flex:none;margin-left:auto;width:40px;height:40px;text-align:center;background:#fefefe;border:0;border-radius:4px;box-shadow:1px 1px 2px #0006;padding:0;color:#aaa;font-size:21px;transform:translateX(2px)}
+  .trvis-train-meta{grid-template-columns:270px 130px minmax(0,1fr) 168px;height:116px;border:0}
+  .trvis-train-meta>div{position:relative;display:block;padding:0;border:0!important;min-height:0;height:116px;overflow:hidden}
+  .trvis-train-meta>div:not(:last-child)::before,.trvis-train-meta>div:not(:last-child)::after{content:"";position:absolute;right:0;width:1px;height:45.5px;background:#aaa;pointer-events:none;z-index:1}
+  .trvis-train-meta>div:not(:last-child)::before{top:6.25px}
+  .trvis-train-meta>div:not(:last-child)::after{top:64.25px}
+  .trvis-train-meta small{display:grid;place-items:center;height:58px;background:#ddd;color:#333;border-right:0;font-family:"Hiragino Sans",sans-serif;font-weight:400;font-size:16px;text-align:center;line-height:1}
+  .trvis-train-meta strong,.trvis-train-meta span{display:block;height:58px;padding:10px 8px;border-right:0;white-space:pre-line;line-height:1.15;font-size:17px;text-align:right;color:#333}
+  .trvis-train-meta strong{font-size:25px;color:#33d;text-align:left;letter-spacing:.18em;padding-left:34px}
+  .trvis-summary{display:none}
+  .trvis-native-preface{display:block;height:155px;font-size:17px;color:#333}
+  .trvis-native-preface>div:nth-child(1){height:50px;border:0;box-shadow:inset 0 .5px 0 0 #aaa,inset 0 -.5px 0 0 #aaa;display:flex;align-items:center;padding:0 4px;font-size:22px;line-height:1.1;transform-origin:left center}
+  .trvis-native-preface>div:nth-child(2){height:45px;border:0;display:flex;align-items:center;gap:8px}.trvis-native-preface>div:nth-child(2) b{height:100%;background:#ddd;padding:12px 8px;font-weight:400}
+  .trvis-native-preface>div:nth-child(3){height:60px;border:0;box-shadow:inset 0 .5px 0 0 #aaa;display:flex;align-items:center;gap:16px;padding:0 70px}.trvis-native-preface>div:nth-child(3)>strong{flex:none;width:108px;text-align:center;border-left:1px solid #bbb;border-right:1px solid #bbb;padding:5px 0;font-size:26px;box-shadow:2px 2px 4px #0002}.trvis-native-preface>div:nth-child(3)>strong small{font-size:15px;font-weight:400}.trvis-native-preface>div:nth-child(3)>span:last-child{margin-left:auto;white-space:nowrap}
+  .trvis-table-scroll{height:408px;max-height:408px;overflow-y:auto;overflow-x:hidden}
+  .trvis-timetable{table-layout:fixed;min-width:0;width:100%;color:#111}
+  .trvis-timetable thead{background:#ddd}.trvis-timetable thead tr{height:65px}
+  .trvis-timetable thead th{position:relative;font-size:16px;font-weight:400;border-right:0;border-bottom:0;padding:0 4px;line-height:1}
+  .trvis-timetable thead th:nth-child(-n+6)::after{content:"";position:absolute;top:6.25px;right:0;width:1px;height:52.75px;background:#aaa;pointer-events:none}
+  .trvis-timetable thead th:nth-child(n+2):nth-child(-n+4)::after{right:-1px}
+  .trvis-timetable thead th:nth-child(6)::after{right:1px}
+  .trvis-timetable thead .departure-heading{display:inline-block;white-space:pre}
+  .trvis-timetable thead th:nth-child(3){background:transparent;color:#111;border-radius:0;box-shadow:none}
+  .trvis-timetable thead .arrival-badge{display:flex;align-items:center;justify-content:center;height:57px;margin:4px 12px;background:#115511;color:#fff;font-size:27px;font-weight:700;border-radius:8px}
+  .trvis-timetable th:nth-child(1){width:7.2%}.trvis-timetable th:nth-child(2){width:18.8%}.trvis-timetable th:nth-child(3){width:18%}.trvis-timetable th:nth-child(4){width:18%}.trvis-timetable th:nth-child(5){width:7.3%}.trvis-timetable th:nth-child(6){width:8.2%}.trvis-timetable th:nth-child(7){width:14%}.trvis-timetable th:nth-child(8){width:8.5%}
+  .trvis-timetable tbody tr{height:65px;background:#fff!important}
+  .trvis-timetable tbody tr[style*="--row-marker-color"]{background:color-mix(in srgb,var(--row-marker-color) 30%,transparent)!important}
+  .trvis-timetable tbody th,.trvis-timetable tbody td{border-right:0;border-bottom:0;box-shadow:inset 0 -.5px 0 0 rgba(170,170,170,.5);padding:4px;font-size:18px;background:transparent!important;font-family:"Hiragino Sans",sans-serif}
+  .trvis-timetable tbody tr:first-child>*{box-shadow:inset 0 .5px 0 0 rgba(170,170,170,.5),inset 0 -.5px 0 0 rgba(170,170,170,.5)}
+  .trvis-timetable tbody th{font-size:26px;letter-spacing:.12em;text-align:left;padding-left:10px}.trvis-timetable tbody td.time{font-family:Helvetica,sans-serif;font-size:29px;text-align:center;font-weight:800;letter-spacing:-.03em}.trvis-timetable tbody td.drive-time{font-family:Helvetica,sans-serif;font-size:18px;font-weight:700}.trvis-timetable tbody td.limit{font-family:Helvetica,sans-serif;font-size:19px;font-weight:700}.trvis-timetable tbody td.remarks-cell{font-size:15px;min-width:0}
+  .trvis-timetable tbody .info-text{min-width:0;padding-left:0;font-size:32px;font-weight:400;letter-spacing:0}
+  .trvis-timetable tbody .info-text strong{font-size:30px}
+  .trvis-timetable tbody td:nth-child(5){color:#f00;font-weight:800}.trvis-timetable .standard-time{display:none}.trvis-timetable .native-time{display:inline}.trvis-timetable .native-time sup{font-size:12px;vertical-align:super;line-height:0}
+  .trvis-timetable tbody tr.current{outline:0}
+  .trvis-timetable .marker{display:grid;place-items:center;width:40px;height:40px;margin-left:3.5px;background:#fafafa;color:#fff;border:0;border-radius:4px;font-size:18px;line-height:1.1;font-weight:700;padding:0;opacity:.9;box-shadow:2px 2px 2px #0003}
+  .trvis-native-notes{display:block;height:calc(100vh - 889px);min-height:220px;background:#333;color:#fff;padding:11px 8px}
+  .trvis-native-notes h2{font-family:'Hiragino Sans W6','Hiragino Sans',sans-serif;font-size:28px;letter-spacing:0;margin:0 0 3px;padding:4px 8px}.trvis-native-notes h2 button{float:right;background:#fff;color:#999;border:0;border-radius:4px;padding:0 10px;letter-spacing:0;font-size:28px;line-height:40px}
+  .trvis-native-notes .remarks-content{height:calc(100% - 70px);margin:0;padding:7px;background:#fff;color:#333;white-space:pre-line;font-size:15px}
+}
+@media(min-width:651px) and (max-width:850px),(min-width:851px) and (max-height:500px){
+  .trvis-table-scroll{position:relative;background:#fff}
+  .trvis-table-scroll::before{content:"";position:absolute;inset:0;background:url('./appiconfg.png') center 74px / 505px 505px no-repeat;opacity:.04;pointer-events:none}
+  :root[data-watermark="off"] .trvis-table-scroll::before{display:none}
+  .trvis-vertical.header-closed .trvis-table-scroll::before{background-size:600px 600px}
+  .trvis-timetable{position:relative;background:transparent}
+  .trvis-timetable tbody tr{background:transparent!important}
+  .trvis-timetable tbody tr[style*="--row-marker-color"]{background:color-mix(in srgb,var(--row-marker-color) 30%,transparent)!important}
+  .trvis-train-meta>div span{padding:2px 5px;font-size:16px;line-height:1.08}
+  .trvis-train-meta>div strong{padding:14px 8px 0 34px}
+  .trvis-train-meta small{line-height:1.1}
+  .trvis-native-preface>div:nth-child(3){gap:36px;padding-right:90px}
+  .trvis-native-preface>div:nth-child(3)>span:nth-child(2){white-space:pre-line;line-height:1.25}
+  .trvis-timetable thead th:nth-child(8){font-size:0}
+  .trvis-timetable .native-header-marker{position:relative;display:block;width:56px;height:44px;margin:auto;background:#fefefe;border-radius:4px;color:#111}
+  .trvis-timetable .native-header-marker>span:first-child{position:absolute;top:7.5px;left:4.5px;font-size:16px;font-weight:700;white-space:nowrap}
+  .trvis-timetable .native-header-marker .trvis-material-icon{position:absolute;right:7px;bottom:1px;font-size:44px;transform:scaleX(.5);transform-origin:right;color:#004400}
+  .trvis-timetable .standard-drive-time,.trvis-timetable .standard-limit{display:none}
+  .trvis-timetable .native-drive-time{display:flex;justify-content:flex-end;align-items:flex-end;gap:2px;min-height:53px}
+  .trvis-timetable .native-drive-time b{font-size:28px;line-height:1;font-weight:700}
+  .trvis-timetable .native-drive-time small{font-size:16px;line-height:1}
+  .trvis-timetable .native-limit{display:flex;flex-direction:column;justify-content:space-between;height:58px;align-items:flex-end;padding-right:2px;font-size:27px;line-height:1;font-weight:700}
+  .trvis-native-controls button.native-start{background:linear-gradient(#009900,#006600);font-size:25px}
+  .trvis-native-controls>.native-horizontal-button{font-size:24px}
+  .trvis-train-meta>div span{font-weight:400}
+  .trvis-train-meta>div>span{display:flex;align-items:center;justify-content:flex-end;padding:0 4px;line-height:1.1}
+  .trvis-train-meta .train-value-text{display:block;height:auto;padding:0;border-right:0;white-space:pre-line;line-height:1.1;text-align:right}
+  .trvis-timetable tbody th{font-size:32px;letter-spacing:0;padding-left:8px;padding-right:16px}
+  .trvis-timetable tbody th .station-name{display:block;text-align:center;white-space:nowrap;letter-spacing:0;margin:0 -16px}
+  .trvis-timetable tbody th{padding-right:0}
+  .trvis-timetable tbody td.time{font-size:32px}
+  .trvis-timetable .native-drive-time small{font-size:18px}
+  .trvis-timetable .native-drive-time{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0;width:calc(100% + 4px);margin-left:0;align-items:end}
+  .trvis-timetable .native-drive-time b{justify-self:end;font-size:26px}
+  .trvis-timetable .native-drive-time small{justify-self:start;min-width:20px;white-space:pre;font-size:16px}
+  .trvis-viewer,.trvis-timetable tbody th,.trvis-timetable tbody td{font-family:TRViS-iOS-Hiragino,'Hiragino Sans',sans-serif}
+  .trvis-timetable tbody th,.trvis-timetable tbody td{padding-top:0;padding-bottom:0;height:65px;overflow:hidden}
+  .trvis-timetable .native-limit{height:56px}
+  .trvis-timetable .native-limit>span:first-child{align-self:flex-start}
+  .trvis-train-meta>div strong{font-size:24px;letter-spacing:0;white-space:nowrap;text-align:center;padding:16px 0 0}
+  .trvis-native-controls>.native-horizontal-button,.trvis-native-controls button.native-start{font-size:28px}
+  .trvis-native-controls button.native-start{letter-spacing:0}
+  .trvis-native-controls button.native-start{display:flex;align-items:center;justify-content:center;gap:3px}
+  .trvis-native-controls button.native-start .trvis-material-icon{font-size:36px;letter-spacing:0}
+  .trvis-material-icon{font-family:TRViS-Material;font-weight:400;font-size:36px;line-height:1}
+  .trvis-native-controls .native-operation-switch button .trvis-material-icon{font-size:25px}
+  .trvis-timetable tbody td.time{position:relative}
+  .trvis-timetable .native-time{display:inline-flex;width:120px;height:44px;vertical-align:middle;align-items:flex-end;justify-content:center;font-family:Helvetica,sans-serif}
+  .trvis-timetable .native-time-main{display:block;width:90px;text-align:right;line-height:1;font-size:34px}
+  .trvis-timetable .native-time-seconds{display:block;width:30px;text-align:left;align-self:flex-end;margin-bottom:3px;padding-left:2px;font-size:16px;line-height:1}
+  .trvis-timetable .native-time-text{align-items:center}
+  .trvis-timetable .native-bracket{display:block;position:absolute;top:50%;transform:translateY(-50%);font-family:TRViS-iOS-Hiragino,'Hiragino Sans',sans-serif;font-size:32px;font-weight:700}
+  .trvis-timetable .native-bracket.open{left:4px}.trvis-timetable .native-bracket.close{right:4px}
+  .trvis-timetable tbody td:nth-child(5){font-size:32px;line-height:1;font-weight:700;overflow:visible}
+  .trvis-timetable .track-name{display:block;width:calc(100% + 16px);margin-left:-8px;white-space:pre;text-align:center;line-height:1}
+  .trvis-timetable tbody tr>:nth-child(1)>*{transform:translateY(2px)}
+  .trvis-timetable tbody tr>:nth-child(2)>*{transform:translate(-4px,2px)}
+  .trvis-timetable tbody tr>:nth-child(3)>.native-time,.trvis-timetable tbody tr>:nth-child(4)>.native-time{transform:translate(-2px,-4px)}
+  .trvis-timetable tbody tr>:nth-child(3)>.native-bracket,.trvis-timetable tbody tr>:nth-child(4)>.native-bracket{transform:translate(-2px,-50%)}
+  .trvis-timetable tbody tr>:nth-child(5)>*{transform:translateY(4px)}
+  .trvis-timetable tbody tr>:nth-child(5)>.track-name.multiline{transform:translateY(-4px)}
+  .trvis-timetable .track-name{--track-base-size:30px;max-height:64px;overflow:hidden;line-height:1.3}
+  .trvis-timetable .track-name.multiline{line-height:1.4;overflow:visible}
+  .trvis-timetable .track-name.multiline.html-track{font-size:calc(28px * var(--track-scale,1))}
+  .trvis-timetable tbody tr>:nth-child(6)>*{transform:translate(-2px,2px)}
+  .trvis-timetable tbody tr>:nth-child(8)>*{transform:none}
+  .trvis-native-controls .native-horizontal-label{display:inline-block;transform:translateY(-3px)}
+  .trvis-native-controls>.native-horizontal-button{height:52px;transform:translateY(-.5px);background:#fefefe;border:0;box-shadow:1px 1px 2px #0006}
+  .trvis-native-controls button.native-start{height:53px}
+  .trvis-native-controls>.native-operation-switch{transform:translate(2.5px,-.5px)}
+  .trvis-native-controls .native-location-on-group{display:flex;align-items:center;justify-content:center;gap:0;transform:scaleX(.9)}
+  .trvis-native-controls .native-location-on-group .trvis-material-icon{font-size:24px}
+  .trvis-native-controls .native-location-off-label{display:inline-block;transform:translateY(-1px) scaleX(.9)}
+  .trvis-native-controls>.native-open-toggle span{display:block;font-family:TRViS-Material;font-size:40px;line-height:1}
+  .trvis-native-preface>div:nth-child(3)>strong{position:relative;height:48px}
+  .trvis-native-preface .car-count-value{position:absolute;left:50%;top:2.5px;font-size:30px;transform:translateX(-50%)}
+  .trvis-native-preface>div:nth-child(3)>strong small{position:absolute;right:8px;bottom:0;font-size:18px}
+  .trvis-native-preface>div:nth-child(3)>span:last-child{align-self:flex-start;margin-top:3px;transform:translateX(-6px) scaleX(1.12);transform-origin:left center}
+  .trvis-native-preface>div:nth-child(2){align-items:stretch;gap:4px}
+  .trvis-native-preface>div:nth-child(2) b{width:54px;flex:none;display:grid;place-items:center;padding:0;font-size:16px}
+  .trvis-native-preface>div:nth-child(2) b span{transform:translateY(1px)}
+  .trvis-native-preface .before-departure-text{align-self:flex-start;padding-top:8px;max-height:45px;overflow:hidden;white-space:pre-line;font-size:16px;line-height:1.1}
+  .trvis-native-preface>div:nth-child(3){display:grid;grid-template-columns:54px 140px 134px 134px 54px 60px minmax(0,1fr) 64px;gap:0;padding:0}
+  .trvis-native-preface>div:nth-child(3){position:relative}
+  .trvis-native-preface>div:nth-child(3)::before,.trvis-native-preface>div:nth-child(3)::after{content:"";position:absolute;top:6px;bottom:6px;width:1px;background:#aaa;pointer-events:none}
+  .trvis-native-preface>div:nth-child(3)::before{left:53px}
+  .trvis-native-preface>div:nth-child(3)::after{left:193px}
+  .trvis-native-preface>div:nth-child(3)>strong{grid-column:2;grid-row:1;width:auto;margin:0 16px;align-self:center;background:#fefefe;border:0;border-radius:4px;box-shadow:2px 2px 2px #0003}
+  .trvis-native-preface>div:nth-child(3)>span:nth-child(2){grid-column:3 / span 6;grid-row:1;align-self:end;margin:0 0 7px 20px;line-height:1.35}
+  .trvis-native-preface>div:nth-child(3)>span.destination-label{grid-column:7 / span 2;grid-row:1;align-self:start;margin:3px 0 0 -1px;transform:scaleX(.95);transform-origin:left center}
+  .trvis-native-controls>span:first-child{transform:translateY(1.5px);font-size:20px;line-height:1.2}
+  .trvis-native-notes h2{transform:translateY(-4.5px)}
+  .trvis-native-notes h2 strong{letter-spacing:-.1px}
+  .trvis-native-notes h2 button.native-open-toggle{width:40px;height:40px;display:grid;place-items:center;padding:0;background:#fefefe;color:#aaa;border-radius:4px;box-shadow:1px 1px 2px #0006;transform:translate(0,1.5px)}
+  .trvis-native-notes h2 button.native-open-toggle span{display:block;font-family:TRViS-Material;font-size:40px;font-weight:400;line-height:1}
+  .trvis-native-notes .remarks-content{padding-top:0;line-height:1.2}
+  .trvis-vertical.header-closed .trvis-native-preface{display:block;height:60px}
+  .trvis-vertical.header-closed .trvis-native-preface>div:nth-child(-n+2){display:none}
+  .trvis-vertical.header-closed .trvis-table-scroll{height:503px;max-height:503px}
+  .trvis-vertical.remarks-closed .trvis-native-notes{height:64px;min-height:64px}
+  .trvis-vertical.remarks-closed .trvis-table-scroll{height:calc(408px + (100vh - 889px) - 64px);max-height:none}
+  .trvis-vertical.header-closed.remarks-closed .trvis-table-scroll{height:calc(503px + (100vh - 889px) - 64px)}
+}
+@media(min-width:651px) and (max-width:850px),(min-width:851px) and (max-height:500px){
+  :root[data-theme="dark"] .trvis-viewer{background:#252525;color:#fff}
+  :root[data-theme="dark"] .trvis-tabs{background:#050505}
+  :root[data-theme="dark"] .trvis-tabs button{background:#141414;color:#fff}
+  :root[data-theme="dark"] .trvis-tabs button.active{background:#252525}
+  :root[data-theme="dark"] .trvis-tabs .trvis-native-affix{color:#777}
+  :root[data-theme="dark"] .trvis-native-controls{background:#252525;color:#fff}
+  :root[data-theme="dark"] .trvis-native-controls button{background:#4a4a4a;color:#fff;border-color:#4a4a4a}
+  :root[data-theme="dark"] .trvis-native-controls button.native-start{background:linear-gradient(#009900,#006600);color:#fff;border-color:transparent}
+  :root[data-theme="dark"] .trvis-native-controls>.native-horizontal-button{background:#4a4a4a;color:#ddd}
+  :root[data-theme="dark"] .trvis-native-controls>.native-open-toggle{background:#4a4a4a;color:#999}
+  :root[data-theme="dark"] .trvis-native-controls .native-operation-switch button{background:#ddd;color:#000}
+  :root[data-theme="dark"] .trvis-native-controls .native-operation-switch[data-enabled="false"] button{background:#999}
+  :root[data-theme="dark"] .trvis-native-controls>.native-operation-switch{background:#003300}
+  :root[data-theme="dark"] .trvis-native-controls .native-operation-switch button.active{color:#ddd}
+  :root[data-theme="dark"] .trvis-native-controls .native-operation-switch button.active::before{background:#003300}
+  :root[data-theme="dark"] .trvis-train-meta>div:not(:last-child)::before,
+  :root[data-theme="dark"] .trvis-train-meta>div:not(:last-child)::after{background:#585858}
+  :root[data-theme="dark"] .trvis-train-meta small{background:#3d3d3d;color:#fff}
+  :root[data-theme="dark"] .trvis-train-meta strong,
+  :root[data-theme="dark"] .trvis-train-meta span{color:#fff}
+  :root[data-theme="dark"] .trvis-train-meta strong{color:#49f}
+  :root[data-theme="dark"] .trvis-native-preface{color:#fff;background:#252525}
+  :root[data-theme="dark"] .trvis-native-preface>div:nth-child(1){box-shadow:inset 0 .5px 0 0 #585858,inset 0 -.5px 0 0 #585858}
+  :root[data-theme="dark"] .trvis-native-preface>div:nth-child(2) b{background:#3d3d3d}
+  :root[data-theme="dark"] .trvis-native-preface>div:nth-child(3){box-shadow:inset 0 .5px 0 0 #585858}
+  :root[data-theme="dark"] .trvis-native-preface>div:nth-child(3)::before,
+  :root[data-theme="dark"] .trvis-native-preface>div:nth-child(3)::after{background:#585858}
+  :root[data-theme="dark"] .trvis-native-preface>div:nth-child(3)>strong{background:#363636}
+  :root[data-theme="dark"] .trvis-table-scroll{background:#252525}
+  :root[data-theme="dark"] .trvis-timetable{color:#ddd}
+  :root[data-theme="dark"] .trvis-timetable thead{background:#3d3d3d}
+  :root[data-theme="dark"] .trvis-timetable thead th:nth-child(-n+6)::after{background:#585858}
+  :root[data-theme="dark"] .trvis-timetable thead th:nth-child(3){color:#ddd}
+  :root[data-theme="dark"] .trvis-timetable .native-header-marker{background:#4a4a4a;color:#fff}
+  :root[data-theme="dark"] .trvis-timetable .native-header-marker .trvis-material-icon{color:#090}
+  :root[data-theme="dark"] .trvis-timetable tbody th,
+  :root[data-theme="dark"] .trvis-timetable tbody td{box-shadow:inset 0 -.5px 0 0 rgba(88,88,88,.5)}
+  :root[data-theme="dark"] .trvis-timetable tbody tr:first-child>*{box-shadow:inset 0 .5px 0 0 rgba(88,88,88,.5),inset 0 -.5px 0 0 rgba(88,88,88,.5)}
+  :root[data-theme="dark"] .trvis-timetable .marker{background:#4a4a4a}
+  :root[data-theme="dark"] .trvis-native-notes{background:#252525}
+  :root[data-theme="dark"] .trvis-native-notes h2 button.native-open-toggle{background:#4a4a4a;color:#999}
+  :root[data-theme="dark"] .trvis-native-notes .remarks-content{background:#333;color:#fff}
+}
+@media(min-width:851px) and (max-height:500px){
+  .trvis-tabs{padding-left:71px}
+  .trvis-native-controls{height:62px;padding:6px 71px 6px 59px}
+  .trvis-native-controls>span:first-child{width:186.5px;padding-left:18px}
+  .trvis-native-controls>.native-horizontal-button{width:171px}
+  .trvis-native-controls>.native-horizontal-button,
+  .trvis-native-controls button.native-start{height:45px;transform:translateY(-1px)}
+  .trvis-native-controls>.native-operation-switch{height:45px;transform:translate(2.5px,-1px)}
+  .trvis-train-meta{width:calc(100% - 118px);margin:0 59px;height:98px}
+  .trvis-train-meta>div{height:98px}
+  .trvis-train-meta small{height:40px}
+  .trvis-train-meta strong,.trvis-train-meta span{height:58px}
+  .trvis-train-meta>div:not(:last-child)::before{top:6px;height:28px}
+  .trvis-train-meta>div:not(:last-child)::after{top:46px;height:46px}
+  .trvis-native-preface{width:calc(100% - 118px);margin:0 59px}
+  .trvis-vertical.header-closed .trvis-native-preface{height:48px}
+  .trvis-native-preface>div:nth-child(3){height:48px}
+  .trvis-table-scroll{width:calc(100% - 118px);margin:0 59px;overflow:hidden}
+  .trvis-vertical.header-closed .trvis-table-scroll,
+  .trvis-vertical.header-closed.remarks-closed .trvis-table-scroll{height:calc(100vh - 382px);max-height:none}
+  .trvis-native-notes,.trvis-vertical.remarks-closed .trvis-native-notes{position:fixed;z-index:4;left:0;right:0;bottom:0;height:183px;min-height:0;margin:0;background:#333;padding:8px 75px 0}
+  .trvis-vertical.remarks-closed .trvis-native-notes{height:64px}
+  .trvis-native-notes h2{height:56px;margin:0;padding:5px 0}
+  .trvis-native-notes .remarks-content{height:90.333px;min-height:0;margin:0 -8px;padding:3px 6px}
+  /* The iOS landscape timetable keeps a light content surface in dark mode. */
+  :root[data-theme="dark"] .trvis-native-controls{background:linear-gradient(to right,#252525 0 59px,#fff 59px calc(100% - 59px),#252525 calc(100% - 59px));color:#333}
+  :root[data-theme="dark"] .trvis-native-controls button,
+  :root[data-theme="dark"] .trvis-native-controls>.native-horizontal-button{background:#fff;color:#333;border-color:#ddd}
+  :root[data-theme="dark"] .trvis-native-controls button.native-start{background:linear-gradient(#009900,#006600);color:#fff;border-color:transparent}
+  :root[data-theme="dark"] .trvis-native-controls>.native-open-toggle{background:#fff;color:#aaa}
+  :root[data-theme="dark"] .trvis-native-controls .native-operation-switch button{background:#ddd;color:#000}
+  :root[data-theme="dark"] .trvis-native-controls .native-operation-switch[data-enabled="false"] button{background:#999}
+  :root[data-theme="dark"] .trvis-train-meta{background:#fff}
+  :root[data-theme="dark"] .trvis-train-meta small{background:#ddd;color:#fff}
+  :root[data-theme="dark"] .trvis-train-meta strong{color:#33d}
+  :root[data-theme="dark"] .trvis-train-meta span{color:#fff}
+  :root[data-theme="dark"] .trvis-native-preface{background:#fff;color:#fff}
+  :root[data-theme="dark"] .trvis-native-preface>div:nth-child(3)>strong{background:#fff}
+  :root[data-theme="dark"] .trvis-table-scroll{background:#fff}
+  :root[data-theme="dark"] .trvis-timetable thead{background:#ddd}
+  :root[data-theme="dark"] .trvis-timetable{color:#fff}
+}
+
+/* ViewHost AppBar and tabs use the same portrait geometry for every renderer. */
+@media(max-width:650px) and (orientation:portrait){
+  .trvis-with-remarks.hako-notes .remarks-heading strong,
+  .trvis-with-remarks.trvis-native-notes .remarks-heading strong{letter-spacing:0}
+  .app-shell:has(.trvis-viewer){background:#fff}
+  .app-shell:has(.trvis-viewer) .app-header{position:relative;height:109px;flex:none;display:flex;justify-content:center;align-items:flex-end;padding:0 0 12px;background:linear-gradient(to bottom,#b3caa4 0,#9ebb8a 20px,#7ea464 40px,#639244 60px,#588a36 80px,#558833 100px);border:0;color:#fff}
+  .app-shell:has(.trvis-viewer) .app-header .brand,.app-shell:has(.trvis-viewer) .app-header .button.primary{display:none}
+  .app-shell:has(.trvis-viewer) .tablet-menu,.app-shell:has(.trvis-viewer) .tablet-title{display:block}
+  .app-shell:has(.trvis-viewer) .tablet-menu{position:absolute;left:10px;bottom:7px;padding:0;border:0;background:none;color:#fff;font-size:36px}
+  .app-shell:has(.trvis-viewer) .tablet-title{font-size:19px;font-weight:700}
+  .app-shell:has(.trvis-viewer) .app-header .header-actions{position:absolute;right:8px;bottom:10px;display:flex;gap:18px}
+  .app-shell:has(.trvis-viewer) .app-header .app-icon-button{width:30px;height:30px}
+  .app-shell:has(.trvis-viewer) .app-header .theme-button{width:30px;min-width:30px;height:30px;border:0;background:transparent;color:#fff;font-size:27px}
+  .app-shell:has(.trvis-viewer) .app-header .theme-button small{display:none}
+  .app-shell:has(.trvis-viewer) .connection-bar.menu-open{display:flex;position:absolute;z-index:5;top:109px;left:0;width:min(300px,100vw);background:var(--surface);box-shadow:5px 5px 20px #0004}
+  .app-shell:has(.trvis-viewer) .connection-bar{display:none}.app-shell:has(.trvis-viewer) .workspace{display:block}.app-shell:has(.trvis-viewer) .sidebar{display:none}.app-shell:has(.trvis-viewer) .content{padding:0}.app-shell:has(.trvis-viewer) .title-bar{display:none}
+  .app-shell:has(.trvis-viewer) .trvis-viewer{border:0;border-radius:0;background:#fff;color:#111}
+  .app-shell:has(.trvis-viewer) .trvis-tabs{height:60px;padding:16px 12px 0;gap:16px;background:#eee;border:0}
+  .app-shell:has(.trvis-viewer) .trvis-tabs button{height:44px;min-width:136px;background:#ddd;color:#111;border:0;border-radius:6px 6px 0 0;padding:0;font-size:17px;box-shadow:none}
+  .app-shell:has(.trvis-viewer) .trvis-tabs button.active{position:relative;background:#fff;color:#111;box-shadow:2px 2px 2px #0003}
+  .app-shell:has(.trvis-viewer) .trvis-tabs button.active::before{content:"";position:absolute;left:8px;right:8px;bottom:0;height:4px;background:#008800}
+  .app-shell:has(.trvis-viewer) .trvis-tabs button[data-renderer-id="hako"]{order:1;font-size:0}.app-shell:has(.trvis-viewer) .trvis-tabs button[data-renderer-id="hako"]:after{content:"ハ　コ";font-size:17px}
+  .app-shell:has(.trvis-viewer) .trvis-tabs button[data-renderer-id="vertical"]{order:2}.app-shell:has(.trvis-viewer) .trvis-tabs button[data-renderer-id="remarks"],.app-shell:has(.trvis-viewer) .trvis-tabs button[data-renderer-id="horizontal"]{display:none}
+  .app-shell:has(.trvis-viewer) .trvis-tabs .trvis-native-affix{display:block;order:3;color:#777}
+  :root[data-theme="dark"] .app-shell:has(.trvis-viewer) .app-header{background:linear-gradient(#243915 0,#4a772d 55%,#558833 76%)}
+  :root[data-theme="dark"] .app-shell:has(.trvis-viewer) .trvis-viewer{background:#252525;color:#fff}
+  :root[data-theme="dark"] .app-shell:has(.trvis-viewer) .trvis-tabs{background:#050505}
+  :root[data-theme="dark"] .app-shell:has(.trvis-viewer) .trvis-tabs button{background:#141414;color:#fff}
+  :root[data-theme="dark"] .app-shell:has(.trvis-viewer) .trvis-tabs button.active{background:#252525}
+}
