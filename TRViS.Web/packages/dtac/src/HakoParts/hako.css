@@ -1,0 +1,45 @@
+.trvis-hako{--hako-bg:#fff;--hako-fg:#333;--hako-header:#ddd;position:relative;height:calc(100vh - 142px);background:var(--hako-bg);color:var(--hako-fg);overflow:hidden;font-family:TRViS-Noto-JP,'Noto Sans JP',sans-serif;-webkit-font-smoothing:antialiased}
+.trvis-hako .hako-date{height:68px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:20px;line-height:1.15}
+.trvis-hako .hako-date strong{text-align:right;font-size:20px;line-height:1.3}
+.hako-diagram-header{height:100px;background:var(--hako-header);box-shadow:0 2px 2px #0003;position:relative;z-index:2}
+.hako-header-grid{position:relative;height:100px;margin:auto}
+.hako-vertical-station{position:absolute;top:0;width:38px;height:100px;transform:translateX(-50%);font-family:TRViS-iOS-Hiragino,'Hiragino Sans',sans-serif;font-size:20px;font-weight:400}
+.hako-vertical-station>span{position:absolute;left:0;width:38px;height:20px;display:grid;place-items:center;line-height:20px}
+.hako-simple-header{display:none}
+.hako-body{position:relative;height:calc(100% - 232px);overflow:hidden;background:var(--hako-bg)}
+.hako-watermark{position:absolute;left:50%;top:50%;width:730px;height:730px;transform:translate(-50%,-50%);background:url('../appiconfg.png') center/contain no-repeat;opacity:.055;pointer-events:none}
+:root[data-watermark="off"] .hako-watermark{display:none}
+.hako-diagram-canvas{position:relative;height:100%;margin:auto}
+.hako-grid-line{position:absolute;top:0;bottom:0;width:1px;background:repeating-linear-gradient(to bottom,#aaa 0 4px,transparent 4px 8px)}
+.hako-route-line{position:absolute;height:4px;background:#111;border-radius:1px}
+.hako-route-tick{position:absolute;width:4px;height:9px;background:#111;transform:translateX(-1px)}
+.hako-train-button{position:absolute;display:grid;place-items:center;width:172px;height:32px;background:var(--hako-bg);border:1px solid #999;border-radius:6px;color:var(--hako-fg);font-size:17px;font-weight:700;box-shadow:0 2px 3px #0004;line-height:1.1;cursor:pointer}
+.hako-train-button.selected{border:3px solid #008800;box-shadow:none}
+.hako-boundary-times{position:absolute;width:98px;height:26px;display:flex;align-items:center;font-family:Helvetica,sans-serif;font-weight:700;font-size:16px;line-height:1;white-space:nowrap}
+.hako-boundary-times.above{align-items:flex-end}
+.hako-boundary-times .hako-bracket-slot{width:13px;flex:none;text-align:right}
+.hako-boundary-times small{font-size:10px;font-weight:700}
+.hako-boundary-times .hako-time{height:22px}.hako-time small{font-size:.62em;vertical-align:baseline}
+.hako-simple-rows{display:none}
+.hako-notes{height:64px;position:absolute;left:0;right:0;bottom:0;background:#333;color:#fff;padding:8px 16px 0;z-index:4}
+.hako-notes .remarks-heading{display:flex;align-items:flex-start;margin:0;font-size:24px}.hako-notes .remarks-heading strong{font-size:24px;letter-spacing:.16em;font-weight:700}.hako-notes button.native-open-toggle{margin-left:auto;width:40px;height:40px;border:0;border-radius:5px;background:#fff;color:#aaa;box-shadow:0 2px 4px #0003;padding:0;display:grid;place-items:center}.hako-notes button span{font-family:TRViS-Material,sans-serif;font-size:40px;line-height:1}
+.trvis-hako.remarks-open .hako-notes{height:244px;padding-left:8px;padding-right:8px}.trvis-hako.remarks-open .remarks-heading{height:56px}
+.hako-notes .remarks-content{height:152px;overflow:auto;background:#fff;color:#222;margin-top:0;padding:8px;white-space:pre-line;font-size:15px}
+:root[data-theme="dark"] .trvis-hako{--hako-bg:#252525;--hako-fg:#fff;--hako-header:#3d3d3d}
+:root[data-theme="dark"] .hako-grid-line{background:repeating-linear-gradient(to bottom,#585858 0 4px,transparent 4px 8px)}
+:root[data-theme="dark"] .hako-route-line,:root[data-theme="dark"] .hako-route-tick{background:#fff}
+:root[data-theme="dark"] .hako-notes button{background:#4d4d4d;color:#aaa}
+:root[data-theme="dark"] .hako-notes .remarks-content{background:#252525;color:#fff}
+@media(max-width:650px) and (orientation:portrait){
+  .trvis-hako{height:calc(100vh - 169px)}.trvis-hako .hako-date{height:68px;padding:0 18px;font-size:20px}.trvis-hako .hako-date strong{font-size:20px}
+  .hako-diagram-header,.hako-diagram-canvas{display:none}.hako-simple-header{display:flex;height:100px;background:var(--hako-header);align-items:center;justify-content:space-between;padding:0 50px;box-shadow:0 2px 2px #0003;font-size:20px;line-height:19px}
+  .hako-body{height:calc(100% - 232px)}.hako-watermark{width:390px;height:390px;top:calc(50% - 4px)}.hako-simple-rows{position:relative;display:block}
+  .hako-simple-row{height:93px;display:grid;grid-template-columns:120px 1fr 120px;align-items:center}.hako-simple-row:first-child{height:96px}
+  .hako-simple-station{display:flex;flex-direction:column;align-items:center;align-self:end;margin-bottom:3px;font-family:TRViS-iOS-Hiragino,'Hiragino Sans',sans-serif;font-size:24px;line-height:1.25;white-space:nowrap}.hako-simple-station .hako-time{font-family:TRViS-iOS-Hiragino,'Hiragino Sans',sans-serif;font-size:18px;font-weight:700;transform:translateX(-2px)}.hako-simple-station .hako-time small{font-size:12.6px;font-weight:400}
+  .hako-simple-route{height:93px;position:relative}.hako-simple-row:first-child .hako-simple-route{height:96px}.hako-simple-route .hako-train-button{top:10px;left:50%;transform:translateX(-50%);width:145px;min-height:54px;height:auto;white-space:normal;font-family:TRViS-iOS-Hiragino,'Hiragino Sans',sans-serif;font-size:19.2px;font-weight:400;padding:3px 28px;overflow-wrap:anywhere}.hako-simple-route .hako-train-button:not(.selected):not(.single-line){width:150px}
+  .hako-simple-route .hako-train-button.single-line{top:31px;width:130px;min-height:34px;height:34px;padding:4px 6px}
+  .hako-simple-route i{position:absolute;top:77px;left:0;right:0;height:2px;background:#111}.hako-simple-row:first-child .hako-simple-route i{top:80px}
+  .hako-notes .remarks-heading strong{font-size:24px}.trvis-hako:not(.remarks-open) .hako-notes{padding-top:12px}
+  .trvis-hako.remarks-open .hako-notes{height:258px}
+  :root[data-theme="dark"] .hako-simple-route i{background:#fff}
+}
