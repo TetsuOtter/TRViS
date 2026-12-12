@@ -833,7 +833,7 @@ jobs:
     # A successful main run currently takes about 18.5 minutes. A 20-minute
     # ceiling leaves too little room for normal simulator variance and cancels
     # the suite while tests are still passing.
-    timeout-minutes: 30
+    timeout-minutes: 45
     needs: build-ios
 
     steps:
@@ -971,7 +971,7 @@ jobs:
   # ─────────────────────────────────────────────
   ui-test-apple-xcuitest-catalyst:
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 45
 
     steps:
       - name: Checkout code
