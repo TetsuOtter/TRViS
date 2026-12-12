@@ -9,6 +9,10 @@ MITライセンスに基づき自由に使用、改造等行うことができ�
 
 [TestFlightにてベータ版を配信中](https://testflight.apple.com/join/yYBaAdqX)
 
+## Web版
+
+TypeScript + React で構築したスタンドアロンの Web 版を [`TRViS.Web`](./TRViS.Web/README.md) に用意しています。JSON 時刻表の閲覧に対応し、データ処理と時刻表描画を独立したライブラリとして利用できます。
+
 ## 使い方
 
 アプリを起動すると、画面中央に「Work Group」「Work」「Train」の3つのリストと、右上に「Select Database File」というボタンが見えます。

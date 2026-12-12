@@ -1,0 +1,33 @@
+.connect-server-backdrop{position:fixed;inset:0;z-index:30;background:#0003;display:grid;place-items:center;color:#111}
+.connect-server-dialog{width:580px;height:650px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);padding:18px 20px;background:#ddd;border-radius:32px;overflow:auto;transform:translateY(-6px);box-shadow:0 6px 24px #0003}
+.connect-server-heading{display:flex;align-items:center;justify-content:space-between}.connect-server-heading h2{font-size:29px;font-weight:400;margin:0}.connect-server-heading button{border:0;background:transparent;color:inherit;font-size:29px;line-height:1}
+.connect-server-dialog form{margin-top:20px}.connect-server-url{display:block;font-size:15px}.connect-server-url input{display:block;width:100%;height:35px;border:1px solid #d5d5d5;border-radius:5px;background:#fff;color:#111;padding:4px 7px;font-size:15px;margin-top:5px}
+.connect-server-url input::placeholder{color:#ccc}.connect-server-help{font-size:12px;color:#555;line-height:1.35;margin:5px 0 15px}
+.connect-server-history{display:flex;align-items:center;justify-content:space-between;font-size:14px}.connect-server-history small{display:block;font-size:12px;color:#555;line-height:1.35;margin-top:3px}
+.connect-server-history input{appearance:none;position:relative;width:63px;height:29px;background:#999;border-radius:16px;flex:none;margin:0}.connect-server-history input:checked{background:#a5ff25}.connect-server-history input::after{content:"";position:absolute;left:3px;top:2px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003}.connect-server-history input:checked::after{left:35px}
+.connect-server-submit{width:100%;height:56px;border:0;border-radius:7px;background:#512bd4;color:#fff;font-size:17px;margin-top:21px}
+:root[data-theme="dark"] .connect-server-backdrop{background:#0003;color:#fff}
+:root[data-theme="dark"] .connect-server-dialog{background:#222;color:#fff}
+:root[data-theme="dark"] .connect-server-url input{background:#000;color:#fff;border-color:#000}
+:root[data-theme="dark"] .connect-server-url input::placeholder{color:#666}
+:root[data-theme="dark"] .connect-server-help,:root[data-theme="dark"] .connect-server-history small{color:#aaa}
+:root[data-theme="dark"] .connect-server-submit{background:#fff;color:#512bd4}
+@media(min-height:600px) and (min-width:651px){:root[data-theme="light"] .connect-server-dialog form{margin-top:30px}}
+@media(max-height:600px) and (orientation:landscape){
+  .connect-server-backdrop{display:block;background:#ddd}
+  .connect-server-dialog{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;padding:17px 9.3%;background:#ddd;transform:none}
+  .connect-server-heading h2{font-size:29px}.connect-server-heading button{font-size:30px}
+  .connect-server-dialog form{margin-top:15px}
+  .connect-server-dialog.english form{margin-top:31px}
+  .connect-server-url{font-size:15px}.connect-server-url input{height:34px;font-size:15px}
+  .connect-server-help{margin-top:6px;margin-bottom:15px}
+  .connect-server-history{font-size:15px}.connect-server-history small{font-size:13px}
+  .connect-server-submit{height:56px;margin-top:15px}
+  :root[data-theme="dark"] .connect-server-backdrop{background:#0003}
+}
+@media(max-width:600px) and (orientation:portrait){
+  .connect-server-backdrop{display:block;background:#0003}
+  .connect-server-dialog{position:absolute;top:59px;left:0;right:0;width:100%;height:calc(100% - 59px);max-width:none;max-height:none;border-radius:40px 40px 0 0;padding:13px 20px 24px;transform:none}
+  .connect-server-dialog form{margin-top:16px}
+  :root[data-theme="dark"] .connect-server-backdrop{background:#222}
+}
