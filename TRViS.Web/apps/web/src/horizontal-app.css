@@ -1,0 +1,17 @@
+.horizontal-app-page{height:100vh;background:#fff;color:#fff;overflow:hidden}
+.horizontal-app-page header{height:82px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;background:linear-gradient(to bottom,#b8ceaa 0,#a4bf91 15px,#659346 40px,#609040 60px,#558833 82px)}
+.horizontal-app-page header strong{font-size:19px}.horizontal-app-page header button{position:absolute;bottom:5px;width:44px;height:40px;border:0;background:transparent;color:#fff;font-size:29px}
+.horizontal-app-page header button:first-child{left:7px}.horizontal-app-page header button:last-child{right:7px}.horizontal-theme-icon{font-family:TRViS-Material,sans-serif}
+.horizontal-app-page main{height:calc(100% - 82px);background:#fff;overflow:auto}
+.horizontal-app-page .trvis-attachment{width:100%;height:100%;padding:0;margin:0;background:#fff;border:0}
+.horizontal-app-page .trvis-attachment img,.horizontal-app-page .trvis-attachment iframe{max-width:100%;max-height:100%;object-fit:contain;border:0}
+:root[data-theme="dark"] .horizontal-app-page{background:#252525}
+:root[data-theme="dark"] .horizontal-app-page header{background:linear-gradient(to bottom,#243915 0,#34541f 20px,#4a772d 37.5px,#558833 55px,#558833 100%)}
+:root[data-theme="dark"] .horizontal-app-page main{margin:0;height:calc(100% - 82px);background:#fff}
+@media(orientation:landscape) and (max-height:600px){
+ .horizontal-app-page header{height:50px;align-items:center;padding:0;background:linear-gradient(to bottom,#dbe6d4 0,#c0d3b3 7px,#9dbb89 13px,#649345 20px,#558833 25px,#558833 100%)}
+ .horizontal-app-page header strong{font-size:20px}.horizontal-app-page header button{bottom:4px}.horizontal-app-page header button:first-child{left:57px}.horizontal-app-page header button:last-child{right:57px}
+ .horizontal-app-page main{height:calc(100% - 50px)}
+ :root[data-theme="dark"] .horizontal-app-page header{background:linear-gradient(to bottom,#121d0b 0,#203313 7px,#314f1e 13px,#4d7c2e 20px,#558833 25px,#558833 100%)}
+ :root[data-theme="dark"] .horizontal-app-page main{margin:0 60px;height:calc(100% - 70px)}
+}
