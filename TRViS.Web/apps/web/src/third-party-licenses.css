@@ -1,0 +1,20 @@
+.third-party-dialog{position:fixed;inset:0;z-index:40;background:#fff;color:#111;display:flex;flex-direction:column;padding-top:48px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif}
+.third-party-dialog header{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px}
+.third-party-dialog header strong{font-size:18px;font-weight:700}.third-party-dialog header button{width:40px;height:40px;border:0;background:transparent;color:inherit;font-size:25px;line-height:1}
+.third-party-panes{flex:1;min-height:0;display:flex;gap:8px;padding:0 8px 8px}
+.third-party-list,.third-party-detail{border:1px solid #ddd;min-height:0;overflow:auto}
+.third-party-list{flex:1;min-width:0}.third-party-detail{flex:2;min-width:0;padding:8px}
+.third-party-list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;border:0;background:transparent;color:inherit;text-align:left;padding:8px 10px;font-size:14px}
+.third-party-list button[aria-selected="true"]{background:#ddd}.third-party-list button small{font-size:12px;color:#555;margin-top:2px}
+.third-party-detail h2{font-size:20px;margin:4px 0}.third-party-detail p{margin:4px 0 12px}.third-party-detail pre{white-space:pre-wrap;font:13px/1.45 -apple-system,BlinkMacSystemFont,sans-serif}
+:root[data-theme="dark"] .third-party-dialog{background:#000;color:#eee}
+:root[data-theme="dark"] .third-party-list,:root[data-theme="dark"] .third-party-detail{border-color:#333}
+:root[data-theme="dark"] .third-party-list button small{color:#aaa}
+:root[data-theme="dark"] .third-party-list button[aria-selected="true"]{background:#333}
+@media(max-width:600px) and (orientation:portrait){
+ .third-party-dialog{padding-top:60px}.third-party-panes{display:flex;flex-direction:column;gap:8px}
+ .third-party-list,.third-party-detail{flex:1}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .third-party-dialog{padding:20px 9% 6px}.third-party-dialog header{height:42px}.third-party-panes{padding:0 0 0;gap:8px}
+}

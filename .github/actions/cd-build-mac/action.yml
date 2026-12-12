@@ -26,9 +26,13 @@ inputs:
     required: true
   PROVISIONING_PROFILE_MAC:
     required: true
-  P12_FILE_MAC_BASE64:
+  P12_FILE_MAC_APP_BASE64:
     required: true
-  P12_PASSWORD_MAC:
+  P12_PASSWORD_MAC_APP:
+    required: true
+  P12_FILE_MAC_INSTALLER_BASE64:
+    required: true
+  P12_PASSWORD_MAC_INSTALLER:
     required: true
   GITHUB_TOKEN:
     required: true
@@ -65,13 +69,15 @@ runs:
       id: import-code-sign-cert
       shell: bash
       run: |
-        echo "${{ inputs.P12_FILE_MAC_BASE64 }}" | base64 --decode > certificate.p12
-        security create-keychain -p '${{ inputs.P12_PASSWORD_MAC }}' "${{ env.KEYCHAIN_NAME }}"
+        echo "${{ inputs.P12_FILE_MAC_APP_BASE64 }}" | base64 --decode > mac-app.p12
+        echo "${{ inputs.P12_FILE_MAC_INSTALLER_BASE64 }}" | base64 --decode > mac-installer.p12
+        security create-keychain -p '${{ inputs.P12_PASSWORD_MAC_APP }}' "${{ env.KEYCHAIN_NAME }}"
         security default-keychain -d user -s "${{ env.KEYCHAIN_NAME }}"
-        security unlock-keychain -p '${{ inputs.P12_PASSWORD_MAC }}' "${{ env.KEYCHAIN_NAME }}"
+        security unlock-keychain -p '${{ inputs.P12_PASSWORD_MAC_APP }}' "${{ env.KEYCHAIN_NAME }}"
         security set-keychain-settings -lut 21600 "${{ env.KEYCHAIN_NAME }}"
-        security import certificate.p12 -k "${{ env.KEYCHAIN_NAME }}" -P '${{ inputs.P12_PASSWORD_MAC }}' -T /usr/bin/codesign -T /usr/bin/productbuild -T /usr/bin/xcrun
-        security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k '${{ inputs.P12_PASSWORD_MAC }}' "${{ env.KEYCHAIN_NAME }}"
+        security import mac-app.p12 -k "${{ env.KEYCHAIN_NAME }}" -P '${{ inputs.P12_PASSWORD_MAC_APP }}' -T /usr/bin/codesign -T /usr/bin/productbuild -T /usr/bin/xcrun
+        security import mac-installer.p12 -k "${{ env.KEYCHAIN_NAME }}" -P '${{ inputs.P12_PASSWORD_MAC_INSTALLER }}' -T /usr/bin/codesign -T /usr/bin/productbuild -T /usr/bin/xcrun
+        security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k '${{ inputs.P12_PASSWORD_MAC_APP }}' "${{ env.KEYCHAIN_NAME }}"
       env:
         KEYCHAIN_NAME: ${{ steps.gen-keychain-name.outputs.keychain-name }}.keychain
 
@@ -83,6 +89,8 @@ runs:
         xcode-version: ${{ inputs.XCODE_VERSION }}
 
     - uses: actions/setup-dotnet@v5
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
       with:
         dotnet-version: ${{ inputs.SDK_VERSION }}
     - name: Install dotnet workloads
