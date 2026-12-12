@@ -44,7 +44,11 @@ class StartHomePageObject {
             let match = app.descendants(matching: .any)
                 .matching(identifier: AutomationIds.StartHome.privacyReconfirmBanner)
                 .firstMatch
-            if match.exists && match.isHittable {
+            // The banner is a decorative Border rather than a control. XCTest
+            // can report it as non-hittable even while it is visible, so use
+            // existence to detect the visual state and leave hit-testing to
+            // the interactive privacy-policy link below.
+            if match.exists {
                 return true
             }
             // Also check the text label inside the banner — it's reliably surfaced
