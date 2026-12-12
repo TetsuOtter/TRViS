@@ -13,6 +13,8 @@
 #     --sim-udid=<UDID>     Use a specific simulator UDID (iOS only);
 #                           defaults to a booted sim named
 #                           'xcuitest-iphone16' or 'xcuitest-ipad-mini-a17'
+#     --screenshot-only     Run ScreenshotRegressionTests for one device class
+#                           without updating committed baselines
 #
 # Prerequisites (macOS):
 #   brew install xcodegen
@@ -49,6 +51,7 @@ SKIP_INSTALL=false
 SIM_UDID_OVERRIDE=""
 UPDATE_SCREENSHOTS=false
 SCREENSHOT_MATRIX=false
+SCREENSHOT_ONLY=false
 DEVICE_CLASS="iphone"
 
 for arg in "$@"; do
@@ -58,6 +61,7 @@ for arg in "$@"; do
     --sim-udid=*)          SIM_UDID_OVERRIDE="${arg#*=}" ;;
     --update-screenshots)  UPDATE_SCREENSHOTS=true ;;
     --screenshot-matrix)   SCREENSHOT_MATRIX=true ;;
+    --screenshot-only)     SCREENSHOT_ONLY=true ;;
     --device-class=*)      DEVICE_CLASS="${arg#*=}" ;;
   esac
 done
@@ -272,7 +276,7 @@ run_ios_for_device_class() {
   log "Simulator UDID: $SIM_UDID"
 
   # ── 4. Status-bar override (screenshot determinism) ──────────
-  if [[ "$UPDATE_SCREENSHOTS" == true || "$SCREENSHOT_MATRIX" == true ]]; then
+  if [[ "$UPDATE_SCREENSHOTS" == true || "$SCREENSHOT_MATRIX" == true || "$SCREENSHOT_ONLY" == true ]]; then
     apply_status_bar_override "$SIM_UDID"
   fi
 
@@ -319,7 +323,7 @@ run_ios_for_device_class() {
   if [[ "$UPDATE_SCREENSHOTS" == true ]]; then
     UPDATE_FLAG="1"
   fi
-  if [[ "$UPDATE_SCREENSHOTS" == true || "$SCREENSHOT_MATRIX" == true ]]; then
+  if [[ "$UPDATE_SCREENSHOTS" == true || "$SCREENSHOT_MATRIX" == true || "$SCREENSHOT_ONLY" == true ]]; then
     log "Injecting screenshot config into simulator launchd …"
     xcrun simctl spawn "$SIM_UDID" launchctl setenv TRVIS_SCREENSHOT_UPDATE       "$UPDATE_FLAG"
     xcrun simctl spawn "$SIM_UDID" launchctl setenv TRVIS_SCREENSHOT_DEVICE_CLASS "$dc"
@@ -338,7 +342,7 @@ run_ios_for_device_class() {
   # ScreenshotRegressionTests class so the full functional suite is not
   # re-run for every device class.
   local ONLY_TESTING_ARGS=()
-  if [[ "$UPDATE_SCREENSHOTS" == true || "$SCREENSHOT_MATRIX" == true ]]; then
+  if [[ "$UPDATE_SCREENSHOTS" == true || "$SCREENSHOT_MATRIX" == true || "$SCREENSHOT_ONLY" == true ]]; then
     ONLY_TESTING_ARGS=(-only-testing:TRViSUITests_iOS/ScreenshotRegressionTests)
   fi
   log "Running XCUITest on simulator $SIM_UDID (device-class=$dc) …"

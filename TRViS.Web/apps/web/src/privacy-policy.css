@@ -1,0 +1,23 @@
+.privacy-policy-dialog{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;background:#ddd;color:#111;padding:47px 12px 36px;font-family:TRViS-Noto-JP,'Noto Sans JP',sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.privacy-policy-dialog header{height:43px;flex:none;display:flex;align-items:center;justify-content:space-between}.privacy-policy-dialog header strong{font-size:22px;font-weight:400}.privacy-policy-dialog header button{width:40px;height:40px;border:0;background:transparent;color:inherit;font-size:29px;line-height:1}
+.privacy-desc{flex:none;margin:8px 0 10px;white-space:pre-line;font-size:14px;line-height:1.25}
+.privacy-document{flex:1;min-height:0;border:1px solid #444;overflow:auto;padding:12px 14px;font-size:14px;line-height:1.55}
+.privacy-document h1{font-size:25px;font-weight:400;margin:12px 0 8px}.privacy-document h2{font-size:22px;font-weight:400;margin:31px 0 6px}.privacy-document h3{font-size:19px;font-weight:400;margin:25px 0 5px}.privacy-document p{margin:0 0 25px;white-space:pre-line}.privacy-document a{color:#00e}
+.privacy-settings{flex:none;align-self:center;width:330px;border:1px solid #555;border-radius:5px;margin-top:12px;padding:8px;font-size:14px;line-height:1.35}
+.privacy-settings p{white-space:pre-line;margin:0 0 8px}.privacy-settings label{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;margin-bottom:10px}.privacy-settings input{position:absolute;right:0;opacity:0}.privacy-settings label span{width:63px;height:30px;border-radius:20px;background:#aaa;position:relative;flex:none}.privacy-settings label span:after{content:"";position:absolute;left:3px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff}.privacy-settings input:checked+span{background:#a5ff25}.privacy-settings input:checked+span:after{left:34px}
+.privacy-actions{display:flex;gap:8px}.privacy-actions button{flex:1;height:52px;border:0;border-radius:7px;background:#512bd4;color:#fff;font-size:14px}
+:root[data-theme="dark"] .privacy-policy-dialog{background:#252525;color:#fff}
+:root[data-theme="dark"] .privacy-document,:root[data-theme="dark"] .privacy-settings{border-color:#777}
+:root[data-theme="dark"] .privacy-document a{color:#3bd8e8}
+:root[data-theme="dark"] .privacy-actions button{background:#fff;color:#512bd4}
+@media(min-width:601px) and (min-height:700px){.privacy-document h1{margin-bottom:4px}.privacy-document h2{margin-top:26px;margin-bottom:2px}.privacy-policy-dialog.english .privacy-settings{width:580px}}
+@media(max-width:600px) and (orientation:portrait){
+ .privacy-policy-dialog{padding:70px 8px 50px}.privacy-policy-dialog header{height:43px;margin:0 4px}.privacy-policy-dialog header strong{font-size:24px}.privacy-desc{font-size:14px;line-height:1.44;margin:8px 4px}.privacy-document{margin:0 4px;padding:10px 12px 12px 14px;font-size:14px}.privacy-document h1{font-size:24px;margin-bottom:5px}.privacy-document h2{font-size:19px}.privacy-document p{margin-bottom:25px}.privacy-settings{width:min(100%,329px);font-size:13px;margin-top:12px}.privacy-actions button{height:53px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .privacy-policy-dialog{padding:8px 70px 34px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:53px minmax(0,1fr) auto;column-gap:8px}
+ .privacy-policy-dialog header{grid-column:1/-1;height:53px}.privacy-policy-dialog header strong{font-size:25px}
+ .privacy-document{grid-column:1;grid-row:2/4;font-size:14px;line-height:1.55;padding:17px 14px 10px 15px}.privacy-document h1{font-size:25px;margin:5px 0 2px}.privacy-document h2{font-size:22px;margin:18px 0 2px}.privacy-document p{margin-bottom:26px}
+ .privacy-desc{grid-column:2;grid-row:2;font-size:14px;line-height:1.25;margin:0;overflow:hidden;position:relative;top:2px}
+ .privacy-settings{grid-column:2;grid-row:3;width:330px;height:155px;justify-self:center;display:flex;flex-direction:column;margin:0;font-size:14px;padding:10px 8px 8px;transform:translateY(-3px)}.privacy-policy-dialog.english .privacy-settings{width:336px}.privacy-settings p{margin:0 0 6px}.privacy-settings label{margin:0 0 4px}.privacy-settings label span{height:26px;width:56px}.privacy-settings label span:after{height:22px;width:22px}.privacy-settings input:checked+span:after{left:31px}.privacy-actions{margin-top:auto}.privacy-actions button{height:52px;font-size:14px}
+}
