@@ -11,6 +11,7 @@
     "dev": "npm run dev -w @trvis/web",
     "build": "npm run build -w @trvis/core && npm run build -w @trvis/dtac && npm run build -w @trvis/web",
     "build:pages": "VITE_BASE_PATH=/TRViS/ npm run build",
+    "crashlytics:upload": "node scripts/upload-crashlytics-sourcemaps.mjs",
     "typecheck": "npm run typecheck -w @trvis/core && npm run typecheck -w @trvis/dtac && npm run typecheck -w @trvis/web",
     "pretest:e2e": "npm run build -w @trvis/core && npm run build -w @trvis/dtac",
     "test:e2e": "playwright test",

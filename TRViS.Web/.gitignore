@@ -5,3 +5,4 @@ playwright-report/
 test-results/
 parity/evidence/
 apps/web/public/licenses/
+apps/web/.crashlytics-sourcemaps/

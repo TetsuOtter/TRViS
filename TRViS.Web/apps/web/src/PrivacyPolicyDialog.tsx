@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { materialIcons } from './materialIcons';
 import './privacy-policy.css';
+import { applyAnalyticsConsent, hasAnalyticsConsent } from './analytics/consent';
+import { analyticsCopy } from './analytics/copy';
 
 function PolicyContent({ source }: { source: string }) {
   return <>{source.split(/\n\s*\n/).map((block, index) => {
@@ -14,19 +16,34 @@ function PolicyContent({ source }: { source: string }) {
 
 export function PrivacyPolicyDialog({ english, onAgree, onClose }: { english: boolean; accepted: boolean; onAgree: () => void; onClose: () => void }) {
   const [policy, setPolicy] = useState('');
-  const [analytics, setAnalytics] = useState(() => localStorage.getItem('trvis-analytics-enabled') === 'yes');
-  useEffect(() => { fetch(`${import.meta.env.BASE_URL}PrivacyPolicy.md`).then(response => response.text()).then(setPolicy).catch(() => {}); }, []);
+  const [error, setError] = useState(false);
+  const [analytics, setAnalytics] = useState(hasAnalyticsConsent);
+  const analyticsWords = analyticsCopy(english);
   const words = english ? {
-    title: 'About log collection', desc: 'To improve app quality, TRViS collects app crash and error information.\nIt also collects some information based on the privacy policy to study app usage.\nThis information is collected primarily using Firebase.\nIf you refuse this data collection, you may not be able to use this app.',
-    required: 'Sending crash/error logs is required, but you can enable/disable the following features.', analytics: 'Allow usage data collection', restore: 'Restore saved values', save: 'Agree and save',
+    title: 'Privacy Policy', close: 'Close',
+    description: 'Crash reports are sent with Firebase Crashlytics to improve stability.',
+    optional: 'Usage data collection with Google Analytics is optional. You can use the app without allowing it.',
+    loading: 'Loading…', error: 'Could not load the privacy policy. Please reload the page.', agree: 'Agree and save',
   } : {
-    title: 'ログ収集のお知らせ', desc: 'TRViSでは、アプリの品質向上のため、アプリのクラッシュやエラー情報を収集します。\nまた、アプリの使用状況を調査するため、プライバシーポリシーに基づき、一部の情報を収集します。\nこれらの情報は、主にFirebaseを用いて収集します。\nこれらの情報収集を拒否される場合、本アプリを使用できない場合があります。',
-    required: 'クラッシュ/エラーログの送信は必須ですが、\n以下の機能については有効/無効を選択できます。', analytics: '使用状況の収集を許可する', restore: '保存値を復元', save: '同意して保存',
+    title: 'プライバシーポリシー', close: '閉じる',
+    description: '不具合の解析と安定性向上のため、Firebase Crashlyticsでクラッシュレポートを送信します。',
+    optional: 'Google Analyticsによる利用状況の収集は任意です。許可しなくても利用できます。',
+    loading: '読み込み中…', error: 'ポリシーを読み込めませんでした。ページを再読み込みしてください。', agree: '同意して保存',
   };
-  return <div className={`privacy-policy-dialog ${english ? 'english' : 'japanese'}`} role="dialog" aria-modal="true" aria-label={words.title}>
-    <header><strong>{words.title}</strong><button type="button" className="web-material-icon" aria-label={english ? 'Close' : '閉じる'} onClick={onClose}>{materialIcons.close}</button></header>
-    <p className="privacy-desc">{words.desc}</p>
-    <div className="privacy-document"><PolicyContent source={policy} /></div>
-    <div className="privacy-settings"><p>{words.required}</p><label>{words.analytics}<input type="checkbox" checked={analytics} onChange={event => setAnalytics(event.target.checked)} /><span /></label><div className="privacy-actions"><button type="button" onClick={() => setAnalytics(localStorage.getItem('trvis-analytics-enabled') === 'yes')}>{words.restore}</button><button type="button" onClick={() => { localStorage.setItem('trvis-analytics-enabled', analytics ? 'yes' : 'no'); onAgree(); }}>{words.save}</button></div></div>
+  useEffect(() => {
+    let active = true;
+    fetch(`${import.meta.env.BASE_URL}PrivacyPolicy.md`).then(response => {
+      if (!response.ok) throw new Error('Policy request failed');
+      return response.text();
+    }).then(value => { if (active) setPolicy(value); }).catch(() => {
+      if (active) setError(true);
+    });
+    return () => { active = false; };
+  }, []);
+  return <div className={`privacy-policy-dialog ${english ? 'english' : 'japanese'}`} lang={english ? 'en' : 'ja'} role="dialog" aria-modal="true" aria-label={words.title}>
+    <header><strong>{words.title}</strong><button type="button" className="web-material-icon" aria-label={words.close} onClick={onClose}>{materialIcons.close}</button></header>
+    <p className="privacy-desc">{words.description}<br />{words.optional}</p>
+    <div className="privacy-document" lang="ja">{error ? <p role="alert" lang={english ? 'en' : 'ja'}>{words.error}</p> : policy ? <PolicyContent source={policy} /> : <p role="status" lang={english ? 'en' : 'ja'}>{words.loading}</p>}</div>
+    <div className="privacy-settings"><label>{analyticsWords.permission}<input type="checkbox" checked={analytics} onChange={event => setAnalytics(event.target.checked)} /><span /></label><p>{analyticsWords.change}</p><div className="privacy-actions"><button type="button" disabled={!policy || error} onClick={() => { if (applyAnalyticsConsent(analytics, english)) onAgree(); else setAnalytics(hasAnalyticsConsent()); }}>{words.agree}</button></div></div>
   </div>;
 }
