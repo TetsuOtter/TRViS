@@ -4,3 +4,4 @@ apps/*/dist/
 playwright-report/
 test-results/
 parity/evidence/
+apps/web/public/licenses/

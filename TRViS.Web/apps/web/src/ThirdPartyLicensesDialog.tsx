@@ -2,21 +2,21 @@ import { useEffect, useState } from 'react';
 import { materialIcons } from './materialIcons';
 import './third-party-licenses.css';
 
-type License = { id: string; author: string; license: string; resolvedVersion: string; projectUrl?: string };
+type License = { id: string; author: string; license: string; resolvedVersion: string; projectUrl?: string; textFile: string };
 
 export function ThirdPartyLicensesDialog({ english, onClose }: { english: boolean; onClose: () => void }) {
   const [licenses, setLicenses] = useState<License[]>([]);
   const [selected, setSelected] = useState<License | null>(null);
   const [licenseText, setLicenseText] = useState('');
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}licenses/license_list_custom.json`)
+    fetch(`${import.meta.env.BASE_URL}licenses/index.json`)
       .then(response => response.json() as Promise<License[]>)
       .then(data => setLicenses(data.sort((a, b) => a.id.toLowerCase().localeCompare(b.id.toLowerCase()))))
       .catch(() => {});
   }, []);
   useEffect(() => {
     if (!selected) { setLicenseText(''); return; }
-    fetch(`${import.meta.env.BASE_URL}licenses/${selected.license}`)
+    fetch(`${import.meta.env.BASE_URL}licenses/${selected.textFile}`)
       .then(response => response.text()).then(setLicenseText).catch(() => setLicenseText(''));
   }, [selected]);
   return <div className="third-party-dialog" role="dialog" aria-modal="true" aria-label={english ? 'Third Party Licenses' : 'サードパーティライセンス'}>

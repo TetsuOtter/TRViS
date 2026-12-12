@@ -13,6 +13,8 @@ npm run dev
 
 開発サーバーの表示する URL を開いてください。`apps/web/dist` は静的ファイルなので、任意の静的 Web サーバーに配置できます。サーバー機能や .NET ランタイムは不要です。ローカルの JSON ファイルを選ぶとブラウザー内で読み込みます。初回は MAUI 版と同じ `sample_data.json` を表示します。
 
+サードパーティライセンスは開発サーバー起動時とビルド時に、本番用npm依存ツリーから直接・間接依存を収集して生成します。配布するMaterial IconsとNoto Sans JPの原文は `license-sources/` に保存し、生成した公開用ファイルはGitに含めません。
+
 ## GitHub Pages と PWA
 
 リポジトリの Settings → Pages で公開元を **GitHub Actions** に設定します。`main` への push または `main` からの手動実行で、E2E・画像比較が通った後に `/TRViS/` 向けのビルドを公開します。Pull Request では公開しません。画面遷移は `#/start` と `#/settings` を使い、GitHub Pages の静的配信でも直接開けます。
@@ -78,7 +80,7 @@ npm run test:e2e
 npm run test:web-visual
 ```
 
-`test:web-visual` は、iOS版の `ScreenshotRegressionTests.swift` と同じ20画面を iPhone / iPad mini、ライト / ダーク、日本語 / 英語で撮影する160ケースの Web版専用画像回帰テストです。ケース一覧は `parity/cases.json` に保存しています。WebテストはiOSのソースや画像を読み込みません。比較先は `parity/web-baselines/` のWeb版画像です。RGBAのいずれかのチャンネル差が16を超えるピクセルを数え、差分0.1%未満を合格とします。全ケースの比較画像と結果はPlaywrightの `test-results/` に生成され、Gitには含めません。既存の `tests/visual.spec.ts` による小規模なWeb画像テストも `test:e2e` に含まれます。
+`test:web-visual` は、iOS版の `ScreenshotRegressionTests.swift` と同じ20画面を iPhone / iPad mini、ライト / ダーク、日本語 / 英語で撮影する160ケースの Web版専用画像回帰テストです。ケース一覧は `parity/cases.json` に保存しています。WebテストはiOSのソースや画像を読み込みません。比較先は `parity/web-baselines/` のWeb版画像です。RGBAのいずれかのチャンネル差が16を超えるピクセルを数え、差分0.1%未満を合格とします。全ケースの比較画像と結果はPlaywrightの `test-results/` に生成され、Gitには含めません。
 
 Web版の基準画像を更新するときは `npm run test:web-visual` を実行し、生成された画像を確認した後、`npm run update:web-baselines` を実行してください。比較テストで失敗した場合も、160画面すべてを撮影できていれば更新できます。更新された `parity/web-baselines/` はGitで管理します。
 

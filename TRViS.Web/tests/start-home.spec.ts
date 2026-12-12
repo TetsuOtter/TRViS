@@ -35,6 +35,18 @@ test('mobile portrait dialogs remain usable in light mode', async ({ page }) => 
   await expect(page.locator('.select-file-actions button').first()).toBeVisible();
 });
 
+test('third-party licenses list shipped npm packages and fonts', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto('/start');
+  await page.getByRole('button', { name: 'サードパーティライセンス' }).click();
+  await expect(page.locator('.third-party-list button')).toHaveCount(5);
+  await expect(page.locator('.third-party-list button span')).toHaveText(['Material Icons', 'Noto Sans JP', 'react', 'react-dom', 'scheduler']);
+  await page.locator('.third-party-list button').filter({ hasText: 'react-dom' }).click();
+  await expect(page.locator('.third-party-detail pre')).toContainText('MIT License');
+  await page.locator('.third-party-list button').filter({ hasText: 'Noto Sans JP' }).click();
+  await expect(page.locator('.third-party-detail pre')).toContainText('SIL OPEN FONT LICENSE');
+});
+
 test('mobile portrait start actions wrap inside the iOS button layout', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });
   await page.addInitScript(() => localStorage.setItem('trvis-privacy-accepted', 'yes'));
