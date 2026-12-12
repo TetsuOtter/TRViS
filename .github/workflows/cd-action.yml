@@ -134,14 +134,12 @@ jobs:
             echo "build_number=${{ needs.generate-bundle-version.outputs.build_number }}" >> $GITHUB_OUTPUT
           fi
 
+  # Signed distribution builds run after merge; PR builds are covered by UI Tests.
   build-ios:
     if: |
       !failure()
       && !cancelled()
-      && (
-        github.event_name != 'pull_request'
-        || github.event.pull_request.draft == false
-      )
+      && github.event_name != 'pull_request'
     needs:
       - get-version
     runs-on: macos-26
@@ -210,10 +208,7 @@ jobs:
     if: |
       !failure()
       && !cancelled()
-      && (
-        github.event_name != 'pull_request'
-        || github.event.pull_request.draft == false
-      )
+      && github.event_name != 'pull_request'
     needs:
       - get-version
     runs-on: macos-26
