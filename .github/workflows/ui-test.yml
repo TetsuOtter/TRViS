@@ -1245,15 +1245,37 @@ jobs:
           xcrun simctl spawn "$SIM_UDID" launchctl setenv TRVIS_SCREENSHOT_DEVICE_CLASS "${{ matrix.device-class }}"
           xcrun simctl spawn "$SIM_UDID" launchctl setenv TRVIS_SCREENSHOT_BASELINE_DIR "$BASELINE_DIR"
 
-          xcodebuild test \
-            -project TRViS.UITests.Apple/ios/TRViSUITests-iOS.xcodeproj \
-            -scheme TRViSUITests_iOS \
-            -destination "id=$SIM_UDID" \
-            -only-testing TRViSUITests_iOS/ScreenshotRegressionTests \
-            CODE_SIGN_IDENTITY="-" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            | tee /tmp/xcuitest-screenshot-${{ matrix.device-class }}.log
+          for attempt in 1 2; do
+            ATTEMPT_LOG="/tmp/xcuitest-screenshot-${{ matrix.device-class }}-attempt-${attempt}.log"
+            set +e
+            xcodebuild test \
+              -project TRViS.UITests.Apple/ios/TRViSUITests-iOS.xcodeproj \
+              -scheme TRViSUITests_iOS \
+              -destination "id=$SIM_UDID" \
+              -only-testing TRViSUITests_iOS/ScreenshotRegressionTests \
+              CODE_SIGN_IDENTITY="-" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              2>&1 | tee "$ATTEMPT_LOG"
+            status=${PIPESTATUS[0]}
+            set -e
+
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+
+            # XCUITest occasionally fails to obtain a simulator screenshot
+            # even though the app test is otherwise progressing. Retry only
+            # this infrastructure error; assertion and baseline failures stay
+            # immediately actionable and fail the job.
+            if [ "$attempt" -eq 1 ] && grep -q "Timed out while requesting screenshot" "$ATTEMPT_LOG"; then
+              echo "Simulator screenshot request timed out; retrying the screenshot test once."
+              xcrun simctl terminate "$SIM_UDID" "${{ env.APP_PACKAGE }}" || true
+              continue
+            fi
+
+            exit "$status"
+          done
 
       - name: Upload regenerated screenshot baselines (${{ matrix.device-class }})
         if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.regenerate_screenshots }}
@@ -1279,6 +1301,6 @@ jobs:
         with:
           name: apple-screenshot-xcuitest-results-${{ matrix.device-class }}
           path: |
-            /tmp/xcuitest-screenshot-${{ matrix.device-class }}.log
+            /tmp/xcuitest-screenshot-${{ matrix.device-class }}-attempt-*.log
             ~/Library/Developer/Xcode/DerivedData/**/Logs/Test/*.xcresult
           if-no-files-found: ignore
