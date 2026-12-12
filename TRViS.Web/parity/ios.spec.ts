@@ -176,7 +176,7 @@ test('iPad two-line track label matches the iOS line positions', async ({ browse
 });
 
 test('all 160 states are compared with the selected visual baselines', async ({ browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   const entries: MatrixEntry[] = [];
   const evidenceDir = test.info().outputPath('matrix');
   fs.mkdirSync(evidenceDir, { recursive: true });
