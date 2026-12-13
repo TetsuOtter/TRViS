@@ -10,11 +10,16 @@ import { StartHomePage } from './StartHomePage';
 import { HorizontalAppPage } from './HorizontalAppPage';
 import { SettingsPage } from './SettingsPage';
 import { NotificationOverlay, sampleNotice, type Notice } from './NotificationOverlay';
-import { appHref, currentAppRoute } from './routes';
+import { appHref, currentAppRoute, navigateApp } from './routes';
+import { QuickSwitch } from './QuickSwitch';
+import { trackScreen, useAnalyticsTracking } from './analytics/tracking';
+import { hasPrivacyConsent, privacyConsentEvent, reloadAfterConsentChange } from './privacyConsent';
+import { useCrashReporting } from './crashlytics/reporting';
+import { readTimetableSource, saveTimetableSource } from './timetableSource';
 
 function App() {
   const [groups, setGroups] = useState<WorkGroup[]>([]);
-  const [sourceName, setSourceName] = useState('サンプルデータ');
+  const [sourceName, setSourceName] = useState('未読込');
   const [groupId, setGroupId] = useState('');
   const [workId, setWorkId] = useState('');
   const [trainId, setTrainId] = useState('');
@@ -25,26 +30,34 @@ function App() {
   const [watermarkVisible, setWatermarkVisible] = useState(true);
   const [serverUrl, setServerUrl] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [quickSwitchOpen, setQuickSwitchOpen] = useState(false);
   const [operationActive, setOperationActive] = useState(false);
   const [clockNow, setClockNow] = useState(() => new Date());
   const [horizontalOpen, setHorizontalOpen] = useState(false);
+  useEffect(() => trackScreen(horizontalOpen ? 'horizontal' : 'timetable'), [horizontalOpen]);
   const [notice, setNotice] = useState<Notice | null>(() => new URLSearchParams(location.search).has('seedNotification') ? sampleNotice : null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const initialSource = readTimetableSource();
+  const initialUpload = useRef({ value: sessionStorage.getItem('trvis-upload') || initialSource?.groups, name: sessionStorage.getItem('trvis-upload-name') || initialSource?.name });
 
-  function load(value: unknown, name: string) {
+  function load(value: unknown, name: string, resetConnection = false) {
     try {
       const parsed = parseTimetableJson(value);
       if (!parsed.length) throw new Error('仕業グループがありません');
       const requestedGroup = new URLSearchParams(location.search).has('seedHakoDiagram')
         ? parsed.find(item => item.Id === 'hako-diagram-test')
         : undefined;
-      const firstGroup = requestedGroup ?? parsed[0];
-      const firstWork = requestedGroup?.Works.find(item => item.Id === 'hako-diagram-7stations') ?? firstGroup.Works[0];
+      const initialGroup = sessionStorage.getItem('trvis-selected-group');
+      const initialWork = sessionStorage.getItem('trvis-selected-work');
+      const firstGroup = requestedGroup ?? parsed.find(item => item.Id === initialGroup) ?? parsed[0];
+      const firstWork = requestedGroup?.Works.find(item => item.Id === 'hako-diagram-7stations') ?? firstGroup.Works.find(item => item.Id === initialWork) ?? firstGroup.Works[0];
       if (new URLSearchParams(location.search).has('seedHorizontal') && firstWork) {
         firstWork.HasETrainTimetable = true;
         firstWork.ETrainTimetableContentType = 2;
         firstWork.ETrainTimetableContent = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR7sAAAAASUVORK5CYII=';
       }
+      saveTimetableSource({ ...readTimetableSource(), groups: parsed, name, endpoint: resetConnection ? undefined : readTimetableSource()?.endpoint });
+      if (resetConnection) sync.disconnect();
       setGroups(parsed);
       setSourceName(name);
       setGroupId(firstGroup.Id);
@@ -61,19 +74,19 @@ function App() {
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}sample_data.json`);
       if (!response.ok) throw new Error('サンプルデータを取得できませんでした');
-      load(await response.text(), 'サンプルデータ');
+      load(await response.text(), 'サンプルデータ', true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'サンプルデータを取得できませんでした');
     }
   }
 
   useEffect(() => {
-    const uploaded = sessionStorage.getItem('trvis-upload');
+    const uploaded = initialUpload.current.value;
     if (uploaded) {
-      load(uploaded, sessionStorage.getItem('trvis-upload-name') || 'JSONファイル');
+      load(uploaded, initialUpload.current.name || 'JSONファイル');
       sessionStorage.removeItem('trvis-upload');
       sessionStorage.removeItem('trvis-upload-name');
-    } else void loadSample();
+    }
   }, []);
   const darkTheme = theme === 'dark' || (theme === 'system' && systemDark);
   useEffect(() => {
@@ -95,6 +108,7 @@ function App() {
   const filteredTrains = useMemo(() => work?.Trains.filter(item => `${trainLabel(item)} ${item.Destination ?? ''}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())) ?? [], [work, query]);
   const trainIndex = work?.Trains.findIndex(item => item.Id === trainId) ?? -1;
   const sync = useExternalData(groups, { groupId, workId, trainId }, received => {
+    saveTimetableSource({ ...readTimetableSource(), groups: received, name: '通信サーバー', endpoint: sync.endpoint || readTimetableSource()?.endpoint });
     setGroups(received);
     setSourceName('通信サーバー');
     const nextGroup = received.find(item => item.Id === groupId) ?? received[0];
@@ -109,7 +123,7 @@ function App() {
     if (selected.trainId) setTrainId(selected.trainId);
   }, setNotice);
   useEffect(() => {
-    const endpoint = sessionStorage.getItem('trvis-server-url');
+    const endpoint = sessionStorage.getItem('trvis-server-url') || readTimetableSource()?.endpoint;
     if (endpoint) { setServerUrl(endpoint); sync.connect(endpoint); sessionStorage.removeItem('trvis-server-url'); }
   }, []);
   const gps = useGps();
@@ -137,18 +151,17 @@ function App() {
 
   async function selectFile(file?: File) {
     if (!file) return;
-    try { load(await file.text(), file.name); }
+    try { load(await file.text(), file.name, true); }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'ファイルを読み込めませんでした'); }
     if (fileInput.current) fileInput.current.value = '';
   }
 
-  if (horizontalOpen && train && work && group) return <HorizontalAppPage train={train} work={work} group={group} darkTheme={darkTheme} onBack={() => setHorizontalOpen(false)} onToggleTheme={() => setTheme(darkTheme ? 'light' : 'dark')} />;
-
-  return <div className="app-shell">
+  const showingHorizontal = horizontalOpen && Boolean(train && work && group);
+  return <><div className="app-shell" hidden={showingHorizontal}>
     <header className="app-header">
       <button className="tablet-menu app-header-material" type="button" aria-label="メニュー" onClick={() => setMenuOpen(!menuOpen)}>{'\ue241'}</button>
       <div className="brand"><img src={`${import.meta.env.BASE_URL}appicon.svg`} alt="" width="36" height="36" /><span>TRViS</span><small>Web</small></div>
-      <strong className="tablet-title">{work?.Name ?? 'TRViS'}</strong>
+      <button type="button" className="tablet-title" aria-label="QuickSwitch" onClick={() => setQuickSwitchOpen(true)}>{work?.Name ?? 'TRViS'}</button>
       <time className="phone-clock" dateTime={clockNow.toISOString()}>{new URLSearchParams(window.location.search).get('testClock') ?? clockNow.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}</time>
       <div className="header-actions">
         <button className="app-icon-button" type="button" aria-label="背景アイコンを切り替える" title="背景アイコンを切り替える" onClick={() => {
@@ -161,7 +174,7 @@ function App() {
       </div>
     </header>
     <div className={`connection-bar ${menuOpen ? 'menu-open' : ''}`}>
-      {menuOpen && <a className="settings-link" href={appHref('/settings')}>設定</a>}
+      {menuOpen && <a className="settings-link" href={appHref('/settings')} onClick={event => { event.preventDefault(); navigateApp('/settings'); }}>設定</a>}
       <form className="connect-form" onSubmit={event => { event.preventDefault(); sync.connect(serverUrl); }}>
         <label htmlFor="server-url">同期サーバー</label>
         <input id="server-url" type="url" placeholder="https://… または wss://…" value={serverUrl} onChange={event => setServerUrl(event.target.value)} />
@@ -191,22 +204,49 @@ function App() {
         {train && work && group ? <>
           <div className="title-bar"><div><div className="eyebrow">{group.Name} <span>／</span> {work.Name}</div><h1>{trainLabel(train)}</h1><div className="train-subtitle">{plainText(train.Destination) || '行先未設定'} {train.TimetableRows.length ? `· ${train.TimetableRows.length} 行` : ''}</div></div><div className="title-actions"><button className="icon-button" type="button" aria-label="前の列車" disabled={trainIndex <= 0} onClick={() => setTrainId(work.Trains[trainIndex - 1].Id)}>‹</button><button className="icon-button" type="button" aria-label="次の列車" disabled={trainIndex < 0 || trainIndex >= work.Trains.length - 1} onClick={() => setTrainId(work.Trains[trainIndex + 1].Id)}>›</button></div></div>
           <TimetableViewer train={train} work={work} group={group} currentRowId={currentRow?.Id} onStartOperation={() => setOperationActive(true)} onStopOperation={() => { setOperationActive(false); gps.stop(); }} operationActive={operationActive} onStartLocation={gps.start} onStopLocation={gps.stop} locationActive={gps.watching} onSelectTrain={setTrainId} onOpenHorizontalTimetable={() => setHorizontalOpen(true)} />
-        </> : <div className="empty-state"><img src={`${import.meta.env.BASE_URL}appicon.svg`} alt="" /><h1>列車を選択してください</h1><p>仕業グループ、仕業、列車を選びます。</p></div>}
+        </> : <div className="empty-state"><img src={`${import.meta.env.BASE_URL}appicon.svg`} alt="" /><h1>{groups.length ? '列車を選択してください' : '時刻表が開かれていません'}</h1><p>{groups.length ? '仕業グループ、仕業、列車を選びます。' : 'ファイルまたはサーバーから時刻表を開いてください。'}</p></div>}
       </section>
     </main>
     {error && <div className="error-toast" role="alert"><span>{error}</span><button type="button" aria-label="閉じる" onClick={() => setError('')}>×</button></div>}
+    {quickSwitchOpen && <QuickSwitch groups={groups} groupId={groupId} workId={workId} onGroup={selectGroup} onWork={selectWork} onTrain={(group, work, train) => { setGroupId(group); setWorkId(work); setTrainId(train); }} onClose={() => setQuickSwitchOpen(false)} />}
     {notice && <NotificationOverlay notice={notice} english={navigator.language.startsWith('en')} onAcknowledge={() => { sync.acknowledgeNotification(notice.id); setNotice(null); }} />}
-  </div>;
+  </div>{showingHorizontal && train && work && group && <HorizontalAppPage train={train} work={work} group={group} darkTheme={darkTheme} onBack={() => setHorizontalOpen(false)} onToggleTheme={() => setTheme(darkTheme ? 'light' : 'dark')} />}</>;
 }
 
 function RoutedApp() {
   const [route, setRoute] = useState(currentAppRoute);
+  const [privacyAccepted, setPrivacyAccepted] = useState(hasPrivacyConsent);
+  const previousPrivacy = useRef(privacyAccepted);
+  useAnalyticsTracking(route, privacyAccepted);
+  useCrashReporting(privacyAccepted);
   useEffect(() => {
-    const update = () => setRoute(currentAppRoute());
+    const update = () => {
+      const accepted = hasPrivacyConsent();
+      if (previousPrivacy.current && !accepted) reloadAfterConsentChange();
+      previousPrivacy.current = accepted;
+      setPrivacyAccepted(accepted);
+      const nextRoute = currentAppRoute();
+      if (!accepted && nextRoute !== '/start') {
+        window.history.replaceState(null, '', appHref('/start'));
+        setRoute('/start');
+      } else setRoute(nextRoute);
+    };
+    update();
     window.addEventListener('hashchange', update);
-    return () => window.removeEventListener('hashchange', update);
+    window.addEventListener('popstate', update);
+    window.addEventListener('storage', update);
+    window.addEventListener('pageshow', update);
+    window.addEventListener(privacyConsentEvent, update);
+    return () => {
+      window.removeEventListener('hashchange', update);
+      window.removeEventListener('popstate', update);
+      window.removeEventListener('storage', update);
+      window.removeEventListener('pageshow', update);
+      window.removeEventListener(privacyConsentEvent, update);
+    };
   }, []);
-  return route === '/start' ? <StartHomePage /> : route === '/settings' ? <SettingsPage /> : <App />;
+  if (!privacyAccepted || route === '/start') return <StartHomePage key={String(privacyAccepted)} onPrivacyAccepted={() => setPrivacyAccepted(true)} />;
+  return route === '/settings' ? <SettingsPage /> : <App />;
 }
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode><RoutedApp /></React.StrictMode>);

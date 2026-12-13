@@ -36,8 +36,7 @@
 .start-home.home .start-home-hero{top:110px;transform:translateX(-50%);gap:0}.start-home.home .start-home-hero strong{display:none}
 .start-home.home .start-home-loaded{top:295px}
 .start-home-menu{position:absolute;left:10px;top:32px;width:48px;height:44px;border:1px solid #ffffff80;border-radius:50%;background:#ffffff80;color:#fff;font-size:34px}
-.start-home:has(.connect-server-backdrop,.select-file-backdrop) .start-home-hero{visibility:hidden}
-.start-home:has(.connect-server-backdrop,.select-file-backdrop) .start-home-bar::before{content:'\e241';font-family:TRViS-Material,sans-serif;position:absolute;left:10px;top:32px;width:48px;height:44px;display:grid;place-items:center;border-radius:50%;background:#ffffff80;font-size:32px}
+.start-home:has(.connect-server-backdrop) .start-home-hero{visibility:hidden}
 :root[data-theme="dark"] .start-home-source{background:#000;color:#fff;border-color:#ddd}
 :root[data-theme="dark"] .start-home-group-list{border-color:#ddd}
 :root[data-theme="dark"] .start-home-group-list button small{color:#aaa}
@@ -61,8 +60,7 @@
   .start-home.home .start-home-works{transform:translateY(8px)}
   .start-home.home .start-home-groups{min-height:0}.start-home.home .start-home-work-actions button{height:40px}
   .start-home.home .start-home-links{bottom:43px}.start-home-menu{left:16px;top:58px}
-  .start-home:has(.connect-server-backdrop,.select-file-backdrop) .start-home-bar{color:transparent}
-  .start-home:has(.connect-server-backdrop,.select-file-backdrop) .start-home-bar::before{display:none}
+
 }
 @media(orientation:landscape) and (max-height:600px){
   .start-home-bar{height:78px;font-size:17px}
@@ -82,3 +80,32 @@
   .start-home.home .start-home-works{margin-top:3px}.start-home.home .start-home-work-actions button{height:40px}
   .start-home-menu{left:38px;top:24px}
 }
+.start-home.home .start-home-hero{pointer-events:none}
+.start-home.home .start-home-loaded{grid-template-rows:54px minmax(80px,1fr) minmax(110px,.65fr)}
+.start-home-works{display:flex;flex-direction:column;min-height:0;gap:6px}
+.start-home-work-list{flex:1;min-height:0;overflow:auto;border:1px solid var(--border);border-radius:8px}
+.start-home-work-list>button{display:block;width:100%;border:0;background:transparent;color:inherit;text-align:left;padding:8px 12px}
+.start-home-group-list>button.selected,.start-home-work-list>button[aria-pressed=true]{background:#55883333;box-shadow:inset 3px 0 #558833}
+.start-home-work-actions{flex:none}
+
+.start-home-menu{border:0;border-radius:0;background:transparent;box-shadow:none}
+.start-home-navigation{position:absolute;z-index:15;top:86px;left:8px;min-width:180px;padding:8px;background:var(--home-bg);border:1px solid #888;display:flex;flex-direction:column;gap:4px}
+.start-home-navigation a,.start-home-navigation button{color:inherit;background:transparent;border:0;text-decoration:none;padding:10px;font:inherit;text-align:left}
+.start-home-status,.start-home-error{position:fixed;z-index:30;bottom:12px;left:12px;right:12px;padding:12px;background:var(--home-bg);border:1px solid #888}
+.start-home-error{color:#d22}.start-home-error button{float:right}
+@media(max-width:600px) and (orientation:portrait){.start-home-navigation{top:113px}}
+
+/* The iOS two-step picker collapses each selected list into a Change chip. */
+.start-home.home .start-home-loaded{display:flex;flex-direction:column}
+.start-home-source{flex:none;min-height:54px}
+.start-home.home .start-home-groups{height:auto;flex:1;min-height:0}
+.start-home.home .start-home-groups.picked{flex:none}
+.start-home.home .start-home-group-list{height:auto;flex:1;overflow:auto}
+.start-home.home .start-home-works{flex:none;transform:none}
+.start-home.home .start-home-works.choosing{flex:1;min-height:0}
+.start-home-selection-chip{display:flex;align-items:center;gap:8px;width:100%;flex:none;padding:10px 12px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;text-align:left}
+.start-home-selection-chip strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.start-home-selection-chip small{font-size:12px}
+.start-home-work-list>button{display:flex;flex-direction:column;gap:3px;font-size:15px}
+.start-home-work-list>button small{font-size:12px;opacity:.75}
+.start-home-work-actions{margin-top:6px}

@@ -14,7 +14,8 @@
     "typecheck": "tsc --project tsconfig.json"
   },
   "dependencies": {
-    "@trvis/core": "0.1.0"
+    "@trvis/core": "0.1.0",
+    "pdfjs-dist": "^6.5.438"
   },
   "peerDependencies": {
     "react": "^19.0.0",

@@ -13,5 +13,15 @@
  .horizontal-app-page header strong{font-size:20px}.horizontal-app-page header button{bottom:4px}.horizontal-app-page header button:first-child{left:57px}.horizontal-app-page header button:last-child{right:57px}
  .horizontal-app-page main{height:calc(100% - 50px)}
  :root[data-theme="dark"] .horizontal-app-page header{background:linear-gradient(to bottom,#121d0b 0,#203313 7px,#314f1e 13px,#4d7c2e 20px,#558833 25px,#558833 100%)}
- :root[data-theme="dark"] .horizontal-app-page main{margin:0 60px;height:calc(100% - 70px)}
+ :root[data-theme="dark"] .horizontal-app-page main{margin:0;height:calc(100% - 50px)}
 }
+.horizontal-app-page{height:100dvh;display:flex;flex-direction:column}
+.horizontal-app-page header{flex:none}
+.horizontal-app-page main{flex:1;min-height:0;width:100%;margin:0!important}
+.horizontal-app-page .trvis-attachment{min-height:0;display:flex;align-items:center;justify-content:center}
+.horizontal-app-page .trvis-attachment img{width:100%;height:100%;display:block}
+.pdf-timetable{width:100%;height:100%;display:flex;flex-direction:column;min-height:0;color:#111;background:#eee}
+.pdf-pages{flex:1;min-height:0;overflow-x:auto;overflow-y:scroll;scrollbar-gutter:stable;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:8px}
+.pdf-pages canvas{flex:none;background:#fff;box-shadow:0 1px 4px #0003;margin-inline:auto}
+
+.pdf-pages{padding:0;display:block;overflow:auto;scrollbar-gutter:stable;touch-action:pan-x pan-y}.pdf-page-stack{display:flex;flex-direction:column;align-items:flex-start;min-width:100%;gap:0}.pdf-pages canvas{margin-inline:auto;box-shadow:none}.horizontal-app-page .trvis-attachment iframe{display:block;width:100%;height:100%;border:0}
