@@ -32,7 +32,7 @@ test('GitHub Pages hash routes keep settings and start screens inside the reposi
   await page.getByRole('link', { name: '設定' }).click();
   await expect(page).toHaveURL(/\/TRViS\/#\/settings$/);
   await expect(page.locator('.settings-page')).toBeVisible();
-  await page.getByRole('link', { name: 'メニュー' }).click();
+  await page.getByRole('link', { name: '戻る' }).click();
   await expect(page).toHaveURL(/\/TRViS\/#\/start$/);
   await expect(page.locator('.start-home-hero')).toBeVisible();
   await page.locator('.start-home-group-list button').first().click();

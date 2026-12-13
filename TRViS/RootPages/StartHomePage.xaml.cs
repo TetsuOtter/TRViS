@@ -91,7 +91,7 @@ public partial class StartHomePage : ContentPage
 	// Same 48px breathing room as the small base (80 icon → 128 row → 48 around);
 	// 160 icon → 208 row keeps the icon-to-row ratio consistent across both sizes.
 	const double HOME_HEADER_ROW_HEIGHT_LARGE_BASE = 208.0;
-	const double FOOTER_ROW_HEIGHT_BASE = 36.0;
+	const double FOOTER_ROW_HEIGHT_BASE = 60.0;
 	const double LOADER_INFO_ROW_HEIGHT_BASE = 60.0;
 	// ダイヤ情報 (ダイヤ名・説明) を受信すると LoaderInfoCard は 4 行 (種別 / ソース /
 	// ダイヤ名 / 説明) になり 60pt では潰れる。受信後はこの拡張高さに切り替える。
@@ -493,7 +493,8 @@ public partial class StartHomePage : ContentPage
 			AppIcon.HeightRequest = APPICON_LANDSCAPE_SIZE;
 			AppIcon.WidthRequest = APPICON_LANDSCAPE_SIZE;
 			AppTitle.FontSize = APPTITLE_LANDSCAPE_FONT_SIZE;
-			AppTitle.IsVisible = true;
+			// Home also needs room for the source card and two-line footer.
+			AppTitle.IsVisible = _currentMode != PageMode.Home;
 			AppTitle.Opacity = 1;
 			AppHeader.Padding = new Thickness(16, 16, 16, 16);
 			AppHeader.Spacing = 8;
@@ -764,32 +765,6 @@ public partial class StartHomePage : ContentPage
 		bool accepted = InstanceManager.FirebaseSettingViewModel.IsPrivacyPolicyAccepted;
 		StartGrid.SetPrivacyAccepted(accepted);
 
-		// Hide the Shell flyout (menu) toggle in the nav bar until the user accepts
-		// the privacy policy — the body is essentially blocked by the reconfirm
-		// banner anyway, and a reachable menu button is misleading. Skip Mac
-		// Catalyst: its nav bar is built from FlyoutBehavior at Shell init time
-		// only, so flipping post-init leaves the toggle stuck (see AppShell
-		// comment). All other platforms (iOS/iPadOS, Android, Windows) re-render
-		// the nav bar correctly when this flips.
-		// Setting both the per-page attached property AND the Shell instance
-		// property: on iOS the per-page attached property alone has been
-		// observed not to repaint the existing nav bar after a value flip
-		// (the toggle stays hidden after acceptance), so we also poke
-		// Shell.Current.FlyoutBehavior to force a Shell-level redraw.
-		// Mac Catalyst limitation: AppShell starts with FlyoutBehavior=Flyout,
-		// so on Catalyst the flyout toggle is *always* visible — including
-		// before privacy acceptance. ThirdPartyLicenses / Settings / Privacy
-		// flyout entries are reachable, but D-TAC has no committed selection
-		// pre-acceptance so it shows nothing harmful. This is a deliberate
-		// trade-off vs. the alternative (no flyout reachable for the rest of
-		// the session because Catalyst's nav bar can't be re-built mid-flight).
-		if (!OperatingSystem.IsMacCatalyst())
-		{
-			var target = accepted ? FlyoutBehavior.Flyout : FlyoutBehavior.Disabled;
-			Shell.SetFlyoutBehavior(this, target);
-			if (Shell.Current is { } shell)
-				shell.FlyoutBehavior = target;
-		}
 	}
 
 	// ----- Mode / animation -----
@@ -1015,6 +990,11 @@ public partial class StartHomePage : ContentPage
 			if (portraitHome)
 				ApplyHomeModeCompactHeader(); // _currentMode == Start → restores full sizing
 		}
+	}
+
+	private async void OnSettingsClicked(object? sender, EventArgs e)
+	{
+		await Shell.Current.GoToAsync("SettingsPage");
 	}
 
 	// ----- Footer link handlers -----
