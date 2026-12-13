@@ -41,6 +41,7 @@ public partial class AppShell : Shell
 		}
 
 		InitializeComponent();
+		Routing.RegisterRoute("SettingsPage", typeof(EasterEggPage));
 
 #if ANDROID
 		// MAUI #16927 mitigation: hosting DTAC as a cached ShellContent causes a
@@ -244,17 +245,20 @@ public partial class AppShell : Shell
 		}
 	}
 
+	private void OnTimetableCloseClicked(object? sender, EventArgs e) => FlyoutIsPresented = false;
+
+	private async void OnTimetableHomeClicked(object? sender, EventArgs e)
+	{
+		FlyoutIsPresented = false;
+		await GoToAsync("//" + StartHomePage.NameOfThisClass);
+	}
+
 	/// <summary>
-	/// Flyout / MenuItem のタイトルを現在の言語で再設定する。"D-TAC" は
-	/// ブランド名のため翻訳しない。
+	/// Keep the hidden Start/Home route's native title localized.
 	/// </summary>
 	void ApplyLocalization()
 	{
-		// Firebase/Privacy/TPL のサイドバー項目は main 側のリファクタ
-		// (7ece849) で削除済みのため、現存する Home / Settings のみ再設定する。
 		FlyoutStartHome.Title = AppResources.Shell_Home;
-		FlyoutSettings.Title = AppResources.Shell_Settings;
-		MenuPrivacyPolicyOnline.Text = AppResources.Shell_PrivacyPolicyOnline;
 	}
 
 	protected override void OnPropertyChanged([CallerMemberName] string? propertyName = null)
@@ -317,6 +321,13 @@ public partial class AppShell : Shell
 	/// </summary>
 	public void NotifyWindowGeometryMayHaveChanged()
 	{
+		if (Window?.Width is > 0)
+		{
+			bool phone = DeviceInfo.Idiom == DeviceIdiom.Phone;
+			FlyoutWidth = phone
+				? Math.Min(Window.Width - 24, Window.Width > Window.Height ? 620 : 380)
+				: 340;
+		}
 #if IOS
 		logger.Info("NotifyWindowGeometryMayHaveChanged (Window.SizeChanged)");
 		UpdateSafeAreaMargin();

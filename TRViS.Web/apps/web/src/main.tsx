@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { detectStation, detectStationByDistance, parseTimetableJson, plainText, trainLabel } from '@trvis/core';
+import { detectStation, detectStationByDistance, parseTimetableJson, plainText, trainLabel, trainRouteSummary } from '@trvis/core';
 import type { WorkGroup } from '@trvis/core';
 import { TimetableViewer } from '@trvis/dtac';
 import '@trvis/dtac/styles.css';
@@ -105,7 +105,7 @@ function App() {
   const group = groups.find(item => item.Id === groupId);
   const work = group?.Works.find(item => item.Id === workId);
   const train = work?.Trains.find(item => item.Id === trainId);
-  const filteredTrains = useMemo(() => work?.Trains.filter(item => `${trainLabel(item)} ${item.Destination ?? ''}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())) ?? [], [work, query]);
+  const filteredTrains = useMemo(() => work?.Trains.filter(item => `${trainLabel(item)} ${item.Destination ?? ''} ${trainRouteSummary(item)}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())) ?? [], [work, query]);
   const trainIndex = work?.Trains.findIndex(item => item.Id === trainId) ?? -1;
   const sync = useExternalData(groups, { groupId, workId, trainId }, received => {
     saveTimetableSource({ ...readTimetableSource(), groups: received, name: '通信サーバー', endpoint: sync.endpoint || readTimetableSource()?.endpoint });
@@ -195,7 +195,7 @@ function App() {
         <label className="field-label" htmlFor="train-search">列車 <span>Train</span><em>{work?.Trains.length ?? 0}</em></label>
         <input className="search" id="train-search" type="search" placeholder="列車番号・行先で検索" value={query} onChange={event => setQuery(event.target.value)} />
         <div className="train-list" role="listbox" aria-label="列車一覧">
-          {filteredTrains.map(item => <button type="button" role="option" aria-selected={item.Id === trainId} className={`train-option ${item.Id === trainId ? 'selected' : ''}`} key={item.Id} onClick={() => setTrainId(item.Id)}><span className="train-number">{trainLabel(item)}</span><span className="train-destination">{plainText(item.Destination) || '行先未設定'}</span><span className="chevron">›</span></button>)}
+          {filteredTrains.map(item => <button type="button" role="option" aria-selected={item.Id === trainId} className={`train-option ${item.Id === trainId ? 'selected' : ''}`} key={item.Id} onClick={() => setTrainId(item.Id)}><span className="train-number">{trainLabel(item)}</span><span className="train-route">{trainRouteSummary(item)}</span><span className="chevron">›</span></button>)}
           {filteredTrains.length === 0 && <div className="no-results">該当する列車はありません。</div>}
         </div>
         <div className="sidebar-footer"><button className="button secondary" type="button" onClick={() => void loadSample()}>サンプルを読み込む</button><p>JSONファイルはブラウザー内で読み込みます。</p></div>

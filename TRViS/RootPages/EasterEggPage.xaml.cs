@@ -87,39 +87,6 @@ public partial class EasterEggPage : ContentPage
 		// on Android/Windows where the "Follow system" label is localized.
 		PopulateLanguagePicker();
 		RebuildLocalizedPickers();
-		LocalizationResourceManager.Current.CultureChanged += (_, _) =>
-			MainThread.BeginInvokeOnMainThread(RebuildLocalizedPickers);
-
-		// Update picker when ViewModel's SelectedAppTheme changes
-		ViewModel.PropertyChanged += (_, e) =>
-		{
-			if (e.PropertyName == nameof(EasterEggPageViewModel.SelectedAppTheme))
-			{
-				UpdateAppThemePickerSelection();
-			}
-			else if (e.PropertyName == nameof(EasterEggPageViewModel.TimeProgressionRate))
-			{
-				UpdateTimeProgressionRatePickerSelection();
-			}
-			else if (e.PropertyName == nameof(EasterEggPageViewModel.HorizontalTimetableButtonLabel))
-			{
-				UpdateHorizontalTimetableButtonLabelPickerSelection();
-			}
-			else if (e.PropertyName == nameof(EasterEggPageViewModel.PdfJsRenderEngine))
-			{
-				UpdatePdfJsRenderEnginePickerSelection();
-			}
-			else if (e.PropertyName == nameof(EasterEggPageViewModel.SelectedAppLanguage))
-			{
-				UpdateLanguagePickerSelection();
-			}
-#if UI_TEST
-			else if (e.PropertyName == nameof(EasterEggPageViewModel.EffectiveShellBackgroundColor))
-			{
-				HeaderColorSeamLabel.Text = HeaderColorSeamPrefix + ColorToHex(ViewModel.EffectiveShellBackgroundColor);
-			}
-#endif
-		};
 
 #if IOS || MACCATALYST
 		ShowMapWhenLandscapeHeaderLabel.IsVisible = DeviceInfo.Idiom != DeviceIdiom.Phone;
@@ -131,6 +98,54 @@ public partial class EasterEggPage : ContentPage
 		KeepScreenOnWhenRunningHeaderLabel.IsVisible = DeviceInfo.Idiom == DeviceIdiom.Phone || DeviceInfo.Idiom == DeviceIdiom.Tablet;
 
 		logger.Trace("EasterEggPage Created");
+	}
+
+	protected override void OnAppearing()
+	{
+		base.OnAppearing();
+		LocalizationResourceManager.Current.CultureChanged += OnCultureChanged;
+		ViewModel.PropertyChanged += OnSettingsPropertyChanged;
+		RebuildLocalizedPickers();
+	}
+
+	protected override void OnDisappearing()
+	{
+		LocalizationResourceManager.Current.CultureChanged -= OnCultureChanged;
+		ViewModel.PropertyChanged -= OnSettingsPropertyChanged;
+		base.OnDisappearing();
+	}
+
+	private void OnCultureChanged(object? sender, EventArgs e)
+		=> MainThread.BeginInvokeOnMainThread(RebuildLocalizedPickers);
+
+	private void OnSettingsPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName == nameof(EasterEggPageViewModel.SelectedAppTheme))
+		{
+			UpdateAppThemePickerSelection();
+		}
+		else if (e.PropertyName == nameof(EasterEggPageViewModel.TimeProgressionRate))
+		{
+			UpdateTimeProgressionRatePickerSelection();
+		}
+		else if (e.PropertyName == nameof(EasterEggPageViewModel.HorizontalTimetableButtonLabel))
+		{
+			UpdateHorizontalTimetableButtonLabelPickerSelection();
+		}
+		else if (e.PropertyName == nameof(EasterEggPageViewModel.PdfJsRenderEngine))
+		{
+			UpdatePdfJsRenderEnginePickerSelection();
+		}
+		else if (e.PropertyName == nameof(EasterEggPageViewModel.SelectedAppLanguage))
+		{
+			UpdateLanguagePickerSelection();
+		}
+#if UI_TEST
+		else if (e.PropertyName == nameof(EasterEggPageViewModel.EffectiveShellBackgroundColor))
+		{
+			HeaderColorSeamLabel.Text = HeaderColorSeamPrefix + ColorToHex(ViewModel.EffectiveShellBackgroundColor);
+		}
+#endif
 	}
 
 	private void OnLoadFromPickerClicked(object sender, EventArgs e)

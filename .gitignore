@@ -413,3 +413,7 @@ ASALocalRun/
 .localhistory/
 
 TRViS.Web/apps/web/public/pdfjs/
+
+# Generated Apple screenshot comparison evidence (baselines remain tracked).
+TRViS.UITests.Apple/Screenshots/**/*.actual.png
+TRViS.UITests.Apple/Screenshots/**/*.diff.png
