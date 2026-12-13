@@ -531,8 +531,7 @@
 .trvis-timetable .location-between .location-marker-box{top:50%;bottom:-50%}
 .trvis-timetable .location-station .drive-time,.trvis-timetable .location-between .drive-time{color:#fff;overflow:visible}
 .trvis-timetable .drive-time .native-drive-time{position:relative;z-index:3}
-.trvis-timetable .location-between{position:relative}
-.trvis-timetable .location-between::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:4px;background:#008800;pointer-events:none;z-index:1}
+.trvis-timetable .location-between .drive-time::after{content:"";position:absolute;left:0;width:var(--timetable-width);bottom:-2px;height:4px;background:#008800;pointer-events:none;z-index:1}
 
 /* Keep moving boxes and drive-time labels underneath the sticky header. */
 .trvis-timetable thead{z-index:4}

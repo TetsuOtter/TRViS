@@ -120,10 +120,14 @@ export function useGps() {
     if (!navigator.geolocation) { setError('このブラウザーは位置情報に対応していません'); return; }
     setError('');
     watchId.current = navigator.geolocation.watchPosition(value => { setPosition(value); setError(''); }, cause => {
-      if (watchId.current != null) navigator.geolocation.clearWatch(watchId.current);
-      watchId.current = null;
-      setError(cause.message);
-      setWatching(false);
+      // PositionUnavailable / Timeout are transient: keep the watch alive so
+      // GPS updates (and marker following) can resume without another ON tap.
+      if (cause.code === 1) {
+        if (watchId.current != null) navigator.geolocation.clearWatch(watchId.current);
+        watchId.current = null;
+        setWatching(false);
+      }
+      setError(cause.message || (cause.code === 1 ? '位置情報の使用が許可されていません' : '現在位置を再取得しています'));
     }, { enableHighAccuracy: true, maximumAge: 5000 });
     setWatching(true);
   }

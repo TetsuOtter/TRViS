@@ -23,6 +23,7 @@ export function VerticalTimetableView({ train, work, group, currentRowId, onSele
   useEffect(() => {
     const element = scroll.current!;
     const update = () => {
+      element.style.setProperty('--timetable-width', `${element.querySelector('table')?.clientWidth ?? element.clientWidth}px`);
       const rowAreaHeight = element.clientHeight - (element.querySelector('thead')?.clientHeight ?? 65);
       setExtraRows(window.innerWidth <= 650 || window.innerHeight <= 500 ? 1 + Number(Boolean(train.AfterArrive)) + Number(Boolean(train.NextTrainId)) : Math.max(2, Math.ceil(rowAreaHeight / 65) - 2));
     };
@@ -41,6 +42,28 @@ export function VerticalTimetableView({ train, work, group, currentRowId, onSele
   const selected = operationActive ? manual?.train === train.Id ? manual : { train: train.Id, row: rows.find(row => !row.IsInfoRow)?.Id, between: false } : null;
   const markerRow = selected?.row;
   const between = selected?.between || Boolean(locationActive && !currentRowId && manual?.train === train.Id);
+  useEffect(() => {
+    const content = scroll.current;
+    if (!content || !markerRow) return;
+    const table = content.querySelector('table');
+    const rowElements = Array.from(table?.tBodies[0]?.rows ?? []);
+    const index = rowElements.findIndex(row => row.dataset.rowId === markerRow);
+    if (index < 0) return;
+    // Phone/Split View scrolls the outer content; wider views scroll only the table.
+    let viewport: HTMLElement | null = content;
+    while (viewport && !/^(auto|scroll)$/.test(getComputedStyle(viewport).overflowY)) {
+      if (viewport.classList.contains('trvis-vertical-content')) return;
+      viewport = viewport.parentElement;
+    }
+    if (!viewport) return;
+    const row = rowElements[index].getBoundingClientRect();
+    const headerHeight = table?.tHead?.getBoundingClientRect().height ?? 0;
+    // MAUI requests (rowIndex - 1) * rowHeight, retaining the preceding row.
+    const top = index <= 1 ? 0 : Math.max(0, viewport.scrollTop + row.top - viewport.getBoundingClientRect().top - headerHeight - row.height);
+    viewport.scrollTo({ top, left: viewport.scrollLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    const target = viewport;
+    return () => { target.scrollTo({ top: target.scrollTop, left: target.scrollLeft, behavior: 'instant' }); };
+  }, [group.Id, work.Id, train.Id, markerRow]);
   const selectLocation = (rowId: string) => {
     if (!operationActive) return;
     if (locationActive) {
