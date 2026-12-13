@@ -160,7 +160,13 @@ test('PDF has no toolbar and supports two-finger pinch without zooming the AppBa
   await page.getByRole('button', { name: '電車時刻表', exact: true }).click();
   await expect(page.locator('.pdf-timetable')).toHaveAttribute('data-rendered', 'true');
   await expect(page.locator('.pdf-toolbar')).toHaveCount(0);
-  const original = (await page.locator('.pdf-pages canvas').first().boundingBox())!.width;
+  // Read the completed canvas's layout width, excluding the temporary pinch
+  // transform. A zoom rerender removes canvases while awaiting PDF.js pages.
+  const renderedWidth = () => page.locator('.pdf-timetable').evaluate(root => {
+    const canvas = root.querySelector<HTMLCanvasElement>('.pdf-pages canvas');
+    return root.getAttribute('data-rendered') === 'true' && canvas ? parseFloat(canvas.style.width) : null;
+  });
+  const original = await page.locator('.pdf-pages canvas').first().evaluate(canvas => parseFloat((canvas as HTMLCanvasElement).style.width));
   const header = await page.locator('.horizontal-app-page header').boundingBox();
   const box = (await page.locator('.pdf-pages').boundingBox())!;
   const client = await page.context().newCDPSession(page);
@@ -169,12 +175,14 @@ test('PDF has no toolbar and supports two-finger pinch without zooming the AppBa
   await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(box.x + 160, 1), point(box.x + 280, 2)] });
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect.poll(async () => Number(await page.locator('.pdf-timetable').getAttribute('data-zoom'))).toBeGreaterThan(1);
-  await expect.poll(async () => (await page.locator('.pdf-pages canvas').first().boundingBox())!.width).toBeGreaterThan(original);
+  let enlargedWidth = 0;
+  await expect.poll(async () => { enlargedWidth = await renderedWidth() ?? 0; return enlargedWidth; }).toBeGreaterThan(original);
   const enlarged = Number(await page.locator('.pdf-timetable').getAttribute('data-zoom'));
   await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(box.x + 160, 1), point(box.x + 280, 2)] });
   await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(box.x + 200, 1), point(box.x + 240, 2)] });
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect.poll(async () => Number(await page.locator('.pdf-timetable').getAttribute('data-zoom'))).toBeLessThan(enlarged);
+  await expect.poll(async () => await renderedWidth() ?? Infinity).toBeLessThan(enlargedWidth);
   expect(await page.locator('.horizontal-app-page header').boundingBox()).toEqual(header);
   await client.detach();
 });
