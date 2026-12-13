@@ -21,6 +21,10 @@ function installedDirectory(from, name, version) {
 
 function visit(node, from) {
   for (const [name, dependency] of Object.entries(node.dependencies ?? {})) {
+    // npm includes empty nodes for optional packages for other platforms.
+    if (!dependency.version) continue;
+    // PDF.js uses this optional native canvas only in Node; Vite ships the browser renderer.
+    if (path.basename(from) === 'pdfjs-dist' && name === '@napi-rs/canvas') continue;
     if (name.startsWith('@trvis/')) { visit(dependency, from); continue; }
     const directory = installedDirectory(from, name, dependency.version);
     packages.set(`${name}@${dependency.version}`, { name, directory });
@@ -36,8 +40,13 @@ const versionCounts = new Map();
 for (const { name } of packages.values()) versionCounts.set(name, (versionCounts.get(name) ?? 0) + 1);
 for (const { name, directory } of [...packages.values()].sort((a, b) => a.name.localeCompare(b.name))) {
   const metadata = JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8'));
-  const licenseFile = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'COPYING', 'COPYING.md']
+  let licenseFile = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'LICENSE-MIT.txt', 'COPYING', 'COPYING.md']
     .map(file => path.join(directory, file)).find(file => fs.existsSync(file));
+  // Firebase's npm packages carry Apache notices in their JS source rather than
+  // a standalone LICENSE. Include the full Apache text distributed with the app.
+  if (!licenseFile && (name === 'firebase' || name.startsWith('@firebase/')) && metadata.license === 'Apache-2.0') {
+    licenseFile = path.join(sources, 'Apache-2.0');
+  }
   if (!licenseFile) throw new Error(`Missing license text for ${name}@${metadata.version}`);
   const textFile = `${name.replaceAll('/', '__')}@${metadata.version}.txt`;
   fs.copyFileSync(licenseFile, path.join(output, textFile));

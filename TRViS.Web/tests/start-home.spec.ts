@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test-fixtures';
 
 test('mobile dark start screen requires privacy consent before loading demo data', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });
@@ -26,21 +26,19 @@ test('mobile portrait dialogs remain usable in light mode', async ({ page }) => 
   await expect(page.locator('.connect-server-heading button')).toHaveText('\ue5cd');
   await expect(page.locator('.connect-server-submit')).toBeVisible();
   await page.locator('.connect-server-heading button').click();
+  const chooser = page.waitForEvent('filechooser');
   await page.locator('.start-home-main-actions .file').click();
-  await expect(page.locator('.select-file-dialog')).toBeVisible();
-  await expect(page.locator('.select-file-heading button')).toHaveText('\ue5cd');
-  await expect(page.locator('.select-file-download')).toHaveText('\ue2c4');
-  await expect(page.locator('.select-file-actions button').first().locator('.web-material-icon')).toHaveText('\ue2c8');
-  await expect(page.locator('.select-file-actions button').last().locator('.web-material-icon')).toHaveText('\ue89e');
-  await expect(page.locator('.select-file-actions button').first()).toBeVisible();
+  await (await chooser).setFiles([]);
+  await expect(page.locator('.select-file-dialog')).toHaveCount(0);
 });
 
 test('third-party licenses list shipped npm packages and fonts', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });
   await page.goto('/start');
   await page.getByRole('button', { name: 'サードパーティライセンス' }).click();
-  await expect(page.locator('.third-party-list button')).toHaveCount(5);
-  await expect(page.locator('.third-party-list button span')).toHaveText(['Material Icons', 'Noto Sans JP', 'react', 'react-dom', 'scheduler']);
+  await expect(page.locator('.third-party-list button').filter({ hasText: 'pdfjs-dist' })).toBeVisible();
+  const names = await page.locator('.third-party-list button span').allTextContents();
+  expect(names).toEqual(expect.arrayContaining(['Material Icons', 'Noto Sans JP', 'pdfjs-dist', 'react', 'react-dom', 'scheduler', 'firebase', '@firebase/analytics']));
   await page.locator('.third-party-list button').filter({ hasText: 'react-dom' }).click();
   await expect(page.locator('.third-party-detail pre')).toContainText('MIT License');
   await page.locator('.third-party-list button').filter({ hasText: 'Noto Sans JP' }).click();
@@ -49,7 +47,7 @@ test('third-party licenses list shipped npm packages and fonts', async ({ page }
 
 test('mobile portrait start actions wrap inside the iOS button layout', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });
-  await page.addInitScript(() => localStorage.setItem('trvis-privacy-accepted', 'yes'));
+  await page.addInitScript(() => { localStorage.setItem('trvis-privacy-accepted', 'yes'); localStorage.setItem('trvis-privacy-version', '2026-12-crashlytics-v1'); });
   await page.goto('/start');
   const layout = await page.locator('.start-home-main-actions').evaluate(actions => {
     const server = actions.querySelector('button.server')!;
@@ -76,7 +74,7 @@ test('mobile portrait start actions wrap inside the iOS button layout', async ({
 
 test('start and home use the MAUI Material Icons glyphs', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });
-  await page.addInitScript(() => localStorage.setItem('trvis-privacy-accepted', 'yes'));
+  await page.addInitScript(() => { localStorage.setItem('trvis-privacy-accepted', 'yes'); localStorage.setItem('trvis-privacy-version', '2026-12-crashlytics-v1'); });
   await page.goto('/start');
   await expect(page.locator('.start-home-main-actions .server .start-home-material')).toHaveText('\ue875');
   await expect(page.locator('.start-home-main-actions .scan .start-home-material')).toHaveText('\uf206');

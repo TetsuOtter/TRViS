@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { appHref } from './routes';
+import { appHref, navigateApp } from './routes';
 import './settings-page.css';
+import { AnalyticsPreferences } from './analytics/AnalyticsPreferences';
 
 type Settings = { rgb: [number, number, number]; language: string; interval: string; speed: string; showMap: boolean; keepOn: boolean; buttonName: string; theme: string; pdf: string };
 const defaults: Settings = { rgb: [85, 136, 51], language: '日本語', interval: '1', speed: '1', showMap: false, keepOn: false, buttonName: '電車時刻表', theme: 'system', pdf: '' };
@@ -18,7 +19,7 @@ export function SettingsPage() {
   };
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setSettings(current => ({ ...current, [key]: value }));
   return <div className="settings-page">
-    <header className="settings-header"><a href={appHref('/start')} aria-label="メニュー">{'\ue241'}</a><strong>{words.title}</strong></header>
+    <header className="settings-header"><a href={appHref('/start')} onClick={event => { event.preventDefault(); navigateApp('/start'); }} aria-label="メニュー">{'\ue241'}</a><strong>{words.title}</strong></header>
     <main className="settings-scroll"><div className="settings-actions"><button onClick={() => setSettings(saved())}>{words.reload}</button><button onClick={() => { localStorage.setItem('trvis-settings', JSON.stringify(settings)); localStorage.setItem('trvis-theme', settings.theme); document.documentElement.dataset.theme = settings.theme === 'dark' || (settings.theme === 'system' && matchMedia('(prefers-color-scheme:dark)').matches) ? 'dark' : 'light'; }}>{words.save}</button></div>
       <section className="settings-card settings-rgb">{settings.rgb.map((value, index) => <div className="settings-rgb-row" key={index}><input aria-label={['Red', 'Green', 'Blue'][index]} type="range" min="0" max="255" value={value} style={{ background: `linear-gradient(to right,#168aff ${value / 255 * 100}%,#ddd ${value / 255 * 100}%)` }} onChange={event => set('rgb', settings.rgb.map((item, at) => at === index ? Number(event.target.value) : item) as Settings['rgb'])} /><span>{String(value).padStart(3, '0')} (0x{value.toString(16).padStart(2, '0').toUpperCase()})</span></div>)}</section>
       <section className="settings-card"><label>{words.language}<select value={settings.language} onChange={event => set('language', event.target.value)}><option>日本語</option><option>English</option><option>{words.system}</option></select></label></section>
@@ -27,7 +28,8 @@ export function SettingsPage() {
       <section className="settings-card settings-advanced"><span>{words.advanced}</span><label>{words.map}<input type="checkbox" checked={settings.showMap} onChange={event => set('showMap', event.target.checked)} /></label><label>{words.screen}<input type="checkbox" checked={settings.keepOn} onChange={event => set('keepOn', event.target.checked)} /></label><label>{words.button}<select value={settings.buttonName} onChange={event => set('buttonName', event.target.value)}><option>電車時刻表</option><option>横型時刻表</option></select></label></section>
       <section className="settings-card"><label>{words.theme}<select value={settings.theme} onChange={event => set('theme', event.target.value)}><option value="system">{words.system}</option><option value="light">Light</option><option value="dark">Dark</option></select></label></section>
       <section className="settings-card"><label>{words.pdf}<small>{words.pdfHint}</small><select value={settings.pdf} onChange={event => set('pdf', event.target.value)}><option value="">pdf.js</option><option>Browser</option></select></label></section>
-      <section className="settings-card"><label>{words.log}<span>/UITEST/TRViS.InternalFiles/Logs</span></label></section>
+      <section className="settings-card settings-log"><label>{words.log}<span>/UITEST/TRViS.InternalFiles/Logs</span></label></section>
+      <section className="settings-card"><AnalyticsPreferences /></section>
     </main>
   </div>;
 }

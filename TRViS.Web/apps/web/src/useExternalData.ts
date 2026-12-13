@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { httpSyncUrl, idUpdate, parseServerMessage, parseSyncedData, type SelectedIds, type ServerNotification, type SyncedData, type WorkGroup } from '@trvis/core';
+import { takeWebSocket } from './webSocketHandoff';
 
 export type ConnectionState = 'disconnected' | 'connecting' | 'connected' | 'error';
 
@@ -26,15 +27,19 @@ export function useExternalData(groups: WorkGroup[], ids: SelectedIds, onTimetab
       const connect = () => {
         if (disposed) return;
         setConnection('connecting');
-        const ws = new WebSocket(endpoint);
+        const handoff = takeWebSocket(endpoint);
+        const ws = handoff?.socket ?? new WebSocket(endpoint);
         socket.current = ws;
         ws.onopen = () => {
           setConnection('connected');
-          ws.send(JSON.stringify({ MessageType: 'RequestServerInfo' }));
-          ws.send(JSON.stringify({ MessageType: 'RequestDiagramInfo' }));
+          if (!handoff) {
+            ws.send(JSON.stringify({ MessageType: 'RequestServerInfo' }));
+            ws.send(JSON.stringify({ MessageType: 'RequestDiagramInfo' }));
+          }
           ws.send(idUpdate(current.current.ids));
         };
         ws.onmessage = event => {
+          if (disposed || socket.current !== ws) return;
           if (typeof event.data !== 'string') return;
           const parsed = parseServerMessage(event.data, current.current.groups);
           if (parsed?.type === 'synced') setSynced(parsed.data);
@@ -45,10 +50,14 @@ export function useExternalData(groups: WorkGroup[], ids: SelectedIds, onTimetab
         };
         ws.onerror = () => setError('WebSocket 接続でエラーが発生しました');
         ws.onclose = () => {
-          if (disposed) return;
+          if (disposed || socket.current !== ws) return;
           setConnection('error');
           retry = setTimeout(connect, 3000);
         };
+        if (handoff) {
+          ws.onopen?.(new Event('open'));
+          for (const data of handoff.messages) ws.onmessage?.(new MessageEvent('message', { data }));
+        }
       };
       connect();
     } else {
@@ -96,7 +105,7 @@ export function useExternalData(groups: WorkGroup[], ids: SelectedIds, onTimetab
     if (id && socket.current?.readyState === WebSocket.OPEN) socket.current.send(JSON.stringify({ MessageType: 'AcknowledgeNotification', Id: id }));
   }
 
-  return { endpoint, connection, synced, error, connect, acknowledgeNotification, disconnect: () => { setEndpoint(''); setSynced(null); setError(''); } };
+  return { endpoint, connection, synced, error, connect, acknowledgeNotification, disconnect: () => { const previous = socket.current; socket.current = null; previous?.close(); setEndpoint(''); setSynced(null); setError(''); } };
 }
 
 /** Geolocation starts only after the user presses the GPS button. */

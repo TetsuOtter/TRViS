@@ -411,3 +411,5 @@ ASALocalRun/
 
 # Local History for Visual Studio
 .localhistory/
+
+TRViS.Web/apps/web/public/pdfjs/

@@ -1,18 +1,21 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, seedTimetable } from './test-fixtures';
 import { PNG } from 'pngjs';
 
 test.beforeEach(async ({ page }) => {
+  await seedTimetable(page);
+  await page.addInitScript(() => { localStorage.setItem('trvis-privacy-accepted', 'yes'); localStorage.setItem('trvis-privacy-version', '2026-12-crashlytics-v1'); });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: '試単9091' })).toBeVisible();
+  await expect(page.locator('.title-bar h1')).toHaveText('試単9091');
 });
 
 test('sample selection and renderer tabs', async ({ page }) => {
-  await expect(page.locator('.trvis-timetable tbody tr')).toHaveCount(18);
+  await expect(page.locator('.trvis-timetable tbody tr[data-row-id]')).toHaveCount(18);
   await page.getByRole('tab', { name: '簡易ハコ' }).click();
   await expect(page.locator('.trvis-hako')).toBeVisible();
   await expect(page.locator('.hako-train-button:visible').first()).toBeVisible();
   await page.getByRole('tab', { name: '時刻表' }).click();
-  await page.getByRole('button', { name: '次の列車' }).click();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
+  await page.locator('.train-option').nth(1).click();
   await expect(page.locator('.title-bar h1')).not.toHaveText('試単9091');
 });
 
@@ -278,6 +281,7 @@ test('receives and acknowledges a notification over WebSocket', async ({ page })
       if (data.MessageType === 'AcknowledgeNotification') acknowledged = data.Id;
     });
   });
+  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   await page.getByLabel('同期サーバー').fill('ws://127.0.0.1:8765/notices');
   await page.getByRole('button', { name: '接続' }).click();
   await expect(page.locator('.notification-banner')).toContainText('Service notice');
@@ -294,6 +298,7 @@ test('notification body renders BBCode with theme colors', async ({ page }) => {
       }
     });
   });
+  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   await page.getByLabel('同期サーバー').fill('ws://127.0.0.1:8765/rich-notice');
   await page.getByRole('button', { name: '接続' }).click();
   await page.locator('.notification-banner strong').click();
@@ -311,12 +316,13 @@ test('imports a local JSON file', async ({ page }) => {
     name: 'custom.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify([{ Id: 'g', Name: '試験グループ', Works: [{ Id: 'w', Name: '試験仕業', Trains: [{ Id: 't', TrainNumber: '123M', TimetableRows: [{ Id: 'r', StationName: '試験駅', Departure: '12:00:00' }] }] }] }])),
   });
-  await expect(page.getByRole('heading', { name: '123M' })).toBeVisible();
-  await expect(page.locator('.trvis-timetable tbody')).toContainText(/試\s*験\s*駅/);
+  await expect(page.locator('.title-bar h1')).toHaveText('123M');
+  await expect(page.locator('.trvis-timetable tbody').first()).toContainText(/試\s*験\s*駅/);
 });
 
 test('polls HTTP sync and highlights the position', async ({ page }) => {
   await page.route('**/sync?*', route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ Location_m: 1, CanStart: true }) }));
+  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   await page.getByLabel('同期サーバー').fill('http://127.0.0.1:5173/sync');
   await page.getByRole('button', { name: '接続' }).click();
   await expect(page.locator('.connection-status')).toContainText('接続中');
@@ -335,10 +341,11 @@ test('receives WebSocket timetable and selection', async ({ page }) => {
       }
     });
   });
+  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   await page.getByLabel('同期サーバー').fill('ws://127.0.0.1:8765/sync');
   await page.getByRole('button', { name: '接続' }).click();
-  await expect(page.getByRole('heading', { name: '777M' })).toBeVisible();
-  await expect(page.locator('.trvis-timetable tbody')).toContainText(/通\s*信\s*駅/);
+  await expect(page.locator('.title-bar h1')).toHaveText('777M');
+  await expect(page.locator('.trvis-timetable tbody').first()).toContainText(/通\s*信\s*駅/);
   await expect(page.locator('.current-station')).toContainText('通信駅');
 });
 
@@ -346,6 +353,7 @@ test('uses browser GPS only after user action', async ({ page, context }) => {
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 35.650, longitude: 139.750 });
   await expect(page.locator('.current-station')).toHaveCount(0);
+  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   await page.getByRole('button', { name: 'GPS開始' }).click();
   await expect(page.locator('.current-station')).toContainText('駅１');
   await expect(page.locator('[data-row-id="1"]')).toHaveClass(/current/);
@@ -360,7 +368,7 @@ test('iPad menu keeps data and connection controls accessible', async ({ page })
   await expect(page.getByLabel('仕業グループ')).toBeVisible();
   await page.getByRole('button', { name: 'メニュー' }).click();
   await expect(page.getByLabel('同期サーバー')).toBeHidden();
-  await expect(page.locator('.trvis-timetable tbody tr')).toHaveCount(18);
+  await expect(page.locator('.trvis-timetable tbody tr[data-row-id]')).toHaveCount(18);
 });
 
 test('iPad operation controls keep running and GPS as separate states', async ({ page, context }) => {
