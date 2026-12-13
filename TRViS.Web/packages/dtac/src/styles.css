@@ -519,3 +519,16 @@
 @media(max-width:700px){.trvis-native-controls{justify-content:flex-end}.trvis-native-controls>span:first-child{text-align:left}.trvis-native-controls>.native-open-toggle{margin-left:0}}
 
 @media(max-width:700px){.trvis-native-controls>span:first-child{margin-right:auto}}
+
+/* Native marker toggle: dark green fill and white label/icon. */
+:root[data-theme] .trvis-timetable .native-header-marker[aria-pressed=true]{outline:0;background:#115511;color:#fff}
+:root[data-theme] .trvis-timetable .native-header-marker[aria-pressed=true] .trvis-material-icon{color:#fff}
+.after-arrive b{background:#ddd;color:#555}
+:root[data-theme="dark"] .after-arrive b{background:#3d3d3d;color:#fff}
+.trvis-timetable .drive-time{position:relative}
+.trvis-timetable .location-marker-box{position:absolute;inset:0;background:#008800;pointer-events:none;z-index:0}
+.trvis-timetable .location-between .location-marker-box{top:50%;bottom:-50%}
+.trvis-timetable .location-station .drive-time,.trvis-timetable .location-between .drive-time{color:#fff}
+.trvis-timetable .drive-time .native-drive-time{position:relative;z-index:1}
+.trvis-timetable .location-between{position:relative}
+.trvis-timetable .location-between::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:4px;background:#008800;pointer-events:none;z-index:1}

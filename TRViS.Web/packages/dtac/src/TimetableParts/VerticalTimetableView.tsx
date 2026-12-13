@@ -16,7 +16,7 @@ function subscribeColumns(update: () => void) {
 }
 const infoColumnCount = () => window.matchMedia('(max-width:567px)').matches ? 4 : window.matchMedia('(max-width:735px)').matches ? 5 : 6;
 
-export function VerticalTimetableView({ train, work, group, currentRowId, onSelectTrain }: RendererProps) {
+export function VerticalTimetableView({ train, work, group, currentRowId, onSelectTrain, operationActive, locationActive }: RendererProps) {
   const infoColumns = useSyncExternalStore(subscribeColumns, infoColumnCount, () => 6);
   const scroll = useRef<HTMLDivElement>(null);
   const [extraRows, setExtraRows] = useState(2);
@@ -34,6 +34,23 @@ export function VerticalTimetableView({ train, work, group, currentRowId, onSele
     return () => observer.disconnect();
   }, [train]);
   const rows = train.TimetableRows;
+  const [manual, setManual] = useState<{ train: string; row: string; between: boolean } | null>(null);
+  const lastTap = useRef({ row: '', time: 0 });
+  useEffect(() => { if (!operationActive) setManual(null); }, [operationActive]);
+  useEffect(() => { if (operationActive && locationActive && currentRowId) setManual({ train: train.Id, row: currentRowId, between: false }); }, [train.Id, currentRowId, operationActive, locationActive]);
+  const selected = operationActive ? manual?.train === train.Id ? manual : { train: train.Id, row: rows.find(row => !row.IsInfoRow)?.Id, between: false } : null;
+  const markerRow = selected?.row;
+  const between = selected?.between || Boolean(locationActive && !currentRowId && manual?.train === train.Id);
+  const selectLocation = (rowId: string) => {
+    if (!operationActive) return;
+    if (locationActive) {
+      const now = Date.now(); const previous = lastTap.current; lastTap.current = { row: rowId, time: now };
+      if (previous.row !== rowId || now - previous.time > 500) return;
+      lastTap.current = { row: '', time: 0 };
+    }
+    const isLast = rows.filter(row => !row.IsInfoRow).at(-1)?.Id === rowId;
+    setManual({ train: train.Id, row: rowId, between: !locationActive && !isLast && markerRow === rowId && !between });
+  };
   const nextTrain = work.Trains.find(item => item.Id === train.NextTrainId);
   const tail = [
     <span className="after-remarks"><RichText value={train.AfterRemarks} /></span>,
@@ -43,7 +60,7 @@ export function VerticalTimetableView({ train, work, group, currentRowId, onSele
   return <>
     <div className="trvis-table-scroll"><div className="trvis-scroll-content" ref={scroll}><table className="trvis-timetable">
       <TimetableHeader />
-      <tbody>{rows.map((row, index) => <VerticalTimetableRow key={`${row.Id}-${index}`} row={row} index={index} trainId={JSON.stringify([group.Id, work.Id, train.Id])} currentRowId={currentRowId} infoColumns={infoColumns} />)}</tbody>
+      <tbody>{rows.map((row, index) => <VerticalTimetableRow key={`${row.Id}-${index}`} row={row} index={index} trainId={JSON.stringify([group.Id, work.Id, train.Id])} currentRowId={currentRowId} locationState={markerRow === row.Id ? between ? 'between' : 'station' : undefined} onLocationSelect={() => selectLocation(row.Id)} infoColumns={infoColumns} />)}</tbody>
       <tbody className="trvis-tail">{Array.from({ length: Math.max(extraRows, tail.length) }, (_, index) => <tr key={index}><td colSpan={infoColumns + 1 + Number(infoColumns > 4)}>{tail[index]}</td></tr>)}</tbody>
     </table></div></div>
     {rows.length === 0 && <p className="trvis-empty">この列車には時刻表の行がありません。</p>}

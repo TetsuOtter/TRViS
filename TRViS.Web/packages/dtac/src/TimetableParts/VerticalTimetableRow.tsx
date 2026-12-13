@@ -9,11 +9,13 @@ interface Props {
   row: TimetableRow;
   index: number;
   currentRowId?: string;
+  locationState?: 'station' | 'between';
+  onLocationSelect?: () => void;
   infoColumns: number;
   trainId: string;
 }
 
-export function VerticalTimetableRow({ row, index, currentRowId, infoColumns, trainId }: Props) {
+export function VerticalTimetableRow({ row, index, currentRowId, locationState, onLocationSelect, infoColumns, trainId }: Props) {
   const markers = useMarkers();
   const markerKey = JSON.stringify([trainId, row.Id]);
   const mark = markers.marks[markerKey] ?? { color: row.MarkerColor, text: row.MarkerText };
@@ -22,6 +24,7 @@ export function VerticalTimetableRow({ row, index, currentRowId, infoColumns, tr
     row.IsOperationOnlyStop && 'operation',
     row.IsInfoRow && 'info',
     row.Id === currentRowId && 'current',
+    locationState && `location-${locationState}`,
   ].filter(Boolean).join(' ');
   const driveMinutes = row.DriveTime_MM == null ? '' : String(row.DriveTime_MM).length > 2 ? '**' : row.DriveTime_MM;
   const driveSeconds = row.DriveTime_SS == null ? '' : String(row.DriveTime_SS);
@@ -37,8 +40,9 @@ export function VerticalTimetableRow({ row, index, currentRowId, infoColumns, tr
     <th scope="row" colSpan={infoColumns} className="info-text"><RichText value={row.StationName} /></th>
     <td />
   </tr>;
-  return <tr key={`${row.Id}-${index}`} data-row-id={row.Id} className={classes} style={markerColor ? { '--row-marker-color': markerColor } as CSSProperties : undefined}>
+  return <tr key={`${row.Id}-${index}`} data-row-id={row.Id} className={classes} onClick={event => { if (!(event.target as HTMLElement).closest('button')) onLocationSelect?.(); }} style={markerColor ? { '--row-marker-color': markerColor } as CSSProperties : undefined}>
     <td className="drive-time">
+      {locationState && <span className="location-marker-box" role="img" aria-label={locationState === 'between' ? '現在位置（駅間）' : '現在位置（駅）'} />}
       <span className="standard-drive-time">{driveTime(row)}</span>
       <span className="native-drive-time"><b>{driveMinutes}</b><small>{driveSeconds.length === 1 ? `  ${driveSeconds}` : driveSeconds}</small></span>
     </td>
