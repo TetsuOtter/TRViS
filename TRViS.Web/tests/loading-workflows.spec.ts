@@ -28,12 +28,12 @@ test('file button opens the browser picker directly and selected data survives S
   await (await chooser).setFiles({ name: 'actual.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(timetable)) });
   await expect(page.locator('.select-file-dialog')).toHaveCount(0);
   await expect(page.locator('.start-home-source')).toContainText('actual.json');
-  await page.locator('.start-home-group-list button').click(); await page.getByRole('button', { name: '開く', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Work Groupを変更', exact: true })).toBeVisible(); await page.getByRole('button', { name: '開く', exact: true }).click();
   await expect(page.locator('.title-bar h1')).toHaveText('700A');
   await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   await page.getByRole('link', { name: '設定', exact: true }).click();
   await page.getByRole('link', { name: 'メニュー', exact: true }).click();
-  await expect(page.locator('.start-home-group-list button')).toContainText('実データのグループ');
+  await expect(page.getByRole('button', { name: 'Work Groupを変更', exact: true })).toContainText('実データのグループ');
   await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   await page.getByRole('button', { name: '時刻表を閉じる', exact: true }).click();
   await page.goto('/'); await expect(page.locator('.empty-state')).toContainText('時刻表が開かれていません');
@@ -102,7 +102,7 @@ test('TRViS gzip data links use the same loader and show WorkGroup selection', a
   const link = `trvis://app/open/json?ver=1.0&cmp=gzip&data=${gzipSync(Buffer.from(JSON.stringify(timetable))).toString('base64url')}`;
   await page.getByRole('textbox', { name: 'URL', exact: true }).fill(link);
   await page.getByRole('button', { name: '読み込む', exact: true }).click();
-  await expect(page.locator('.start-home-group-list button')).toContainText('実データのグループ');
+  await expect(page.getByRole('button', { name: 'Work Groupを変更', exact: true })).toContainText('実データのグループ');
 });
 
 test('WebSocket loading receives the actual server timetable before opening it', async ({ page }) => {
@@ -148,7 +148,7 @@ test('camera scanner ignores ordinary URLs, accepts a TRViS QR, and releases the
   await expect(page.locator('.select-file-dialog')).toHaveCount(0);
   await page.evaluate(() => (window as unknown as { __qrTest: { draw: (index: number) => void } }).__qrTest.draw(1));
   await expect(page.locator('.scan-qr-dialog')).toHaveCount(0);
-  await expect(page.locator('.start-home-group-list button')).toContainText('実データのグループ');
+  await expect(page.getByRole('button', { name: 'Work Groupを変更', exact: true })).toContainText('実データのグループ');
   expect(await page.evaluate(() => (window as unknown as { __qrTest: { streams: MediaStream[] } }).__qrTest.streams.every(stream => stream.getTracks().every(track => track.readyState === 'ended')))).toBe(true);
 });
 

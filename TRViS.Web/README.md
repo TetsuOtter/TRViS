@@ -78,6 +78,10 @@ Start/Homeのメニューはポリシー同意後に常時表示し、Web版で�
 
 「サーバーから読み込み」は、MAUIと同様に履歴32件・新規接続・保存スイッチ・未確認の接続先への確認を備えます。HTTPはHEADによるサイズ確認後にJSONを取得し、WebSocketは時刻表を受信してから同じ接続をDTAC側へ引き継ぎます。失敗・キャンセルでサンプルに置き換えることはありません。TRViS AppLinkのJSON、URL-safe Base64、gzip、外部同期先を扱います。Webでは任意のローカルパスを開けないため `local` 指定はFilePickerの利用を案内します。外部サーバーにはブラウザーからのCORS許可、カメラにはHTTPSまたはlocalhostが必要です。
 
+JSONの `Id` はMAUIと同様に省略・null・空文字を許容し、読み込み時に一意なIDを補います。指定済みIDは保持します。`NextTrainId` が未指定の場合は同じWork内の次のJSON要素を使い、明示した空文字は列車のつながりを終えます。
+
+HomeではWorkGroupとWorkを段階的に選択します。選択後は「名前＋変更」のチップへ切り替え、変更時は該当段階以降の選択を解除します。複数Workのあるグループを手動選択した場合はWorkの選択を待ち、1件だけなら自動選択します。初回読み込みでWorkGroupが1件のみの場合は、MAUIと同じくそのグループと先頭Workを選びます。選択は「開く」で確定します。
+
 ## Firebase Analytics / Crashlytics
 
 Web用の公開設定は `apps/web/src/firebase/firebase-config.ts` に配置しています。この設定はブラウザーへ配信されるため、Admin SDKの秘密鍵などを追加しないでください。

@@ -162,9 +162,9 @@ test('start page opens the selected WorkGroup and Work', async ({ page }) => {
   await page.getByRole('button', { name: 'デモデータで開始' }).click();
   await page.locator('.start-home-group-list button').filter({ hasText: 'ハコタブ順序確認' }).click();
   const selectedWork = page.locator('.start-home-work-list button').last();
-  const name = await selectedWork.textContent();
+  const name = await selectedWork.locator('span').textContent();
   await selectedWork.click();
-  await expect(selectedWork).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Workを変更', exact: true })).toContainText(name!);
   await page.screenshot({ path: test.info().outputPath('work-selection.png') });
   await page.getByRole('button', { name: '開く', exact: true }).click();
   await expect(page.locator('.tablet-title')).toHaveText(name!);
@@ -175,7 +175,7 @@ test('file selected on the start page survives mounting without reverting to the
   await page.goto('/start');
   const data = [{ Id: 'custom-group', Name: '読み込んだグループ', Works: [{ Id: 'custom-work', Name: '読み込んだ仕業', Trains: [{ Id: 'custom-train', TrainNumber: '999M', TimetableRows: [{ Id: '1', StationName: '試験駅' }] }] }] }];
   await page.locator('input[type=file]').setInputFiles({ name: 'custom.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
-  await page.locator('.start-home-group-list button').first().click();
+  await expect(page.getByRole('button', { name: 'Work Groupを変更', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '開く', exact: true }).click();
   await expect(page.locator('.title-bar h1')).toHaveText('999M');
   await expect(page.locator('.tablet-title')).toHaveText('読み込んだ仕業');

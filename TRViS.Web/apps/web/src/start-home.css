@@ -94,3 +94,18 @@
 .start-home-status,.start-home-error{position:fixed;z-index:30;bottom:12px;left:12px;right:12px;padding:12px;background:var(--home-bg);border:1px solid #888}
 .start-home-error{color:#d22}.start-home-error button{float:right}
 @media(max-width:600px) and (orientation:portrait){.start-home-navigation{top:113px}}
+
+/* The iOS two-step picker collapses each selected list into a Change chip. */
+.start-home.home .start-home-loaded{display:flex;flex-direction:column}
+.start-home-source{flex:none;min-height:54px}
+.start-home.home .start-home-groups{height:auto;flex:1;min-height:0}
+.start-home.home .start-home-groups.picked{flex:none}
+.start-home.home .start-home-group-list{height:auto;flex:1;overflow:auto}
+.start-home.home .start-home-works{flex:none;transform:none}
+.start-home.home .start-home-works.choosing{flex:1;min-height:0}
+.start-home-selection-chip{display:flex;align-items:center;gap:8px;width:100%;flex:none;padding:10px 12px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;text-align:left}
+.start-home-selection-chip strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.start-home-selection-chip small{font-size:12px}
+.start-home-work-list>button{display:flex;flex-direction:column;gap:3px;font-size:15px}
+.start-home-work-list>button small{font-size:12px;opacity:.75}
+.start-home-work-actions{margin-top:6px}

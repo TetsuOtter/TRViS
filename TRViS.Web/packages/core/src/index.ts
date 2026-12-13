@@ -105,32 +105,54 @@ function array(value: unknown, path: string): unknown[] {
 /** Validate the hierarchy before it reaches a renderer. Accepts extra JSON fields. */
 export function parseTimetableJson(input: string | unknown): WorkGroup[] {
   const source: unknown = typeof input === 'string' ? JSON.parse(input) : input;
+  // MAUI's JSON loader fills omitted/null/empty IDs instead of requiring them.
+  // Reserve supplied IDs first, including those appearing later in the hierarchy.
+  const reserved = new Set<string>();
+  const reserve = (value: unknown): void => {
+    if (Array.isArray(value)) { value.forEach(reserve); return; }
+    if (!record(value)) return;
+    if (typeof value.Id === 'string') reserved.add(value.Id);
+    for (const key of ['Works', 'Trains', 'TimetableRows']) reserve(value[key]);
+  };
+  reserve(source);
+  const id = (value: unknown, path: string): string => {
+    if (value != null && value !== '') return requiredString(value, path);
+    let generated: string;
+    do { generated = crypto.randomUUID(); } while (reserved.has(generated));
+    reserved.add(generated);
+    return generated;
+  };
   return array(source, 'ルート').map((group, gi) => {
     const gp = `仕業グループ[${gi}]`;
     if (!record(group)) throw new Error(`${gp} はオブジェクトである必要があります`);
-    requiredString(group.Id, `${gp}.Id`);
+    const groupId = id(group.Id, `${gp}.Id`);
     requiredString(group.Name, `${gp}.Name`);
     const works = array(group.Works, `${gp}.Works`).map((work, wi) => {
       const wp = `${gp}.Works[${wi}]`;
       if (!record(work)) throw new Error(`${wp} はオブジェクトである必要があります`);
-      requiredString(work.Id, `${wp}.Id`);
+      const workId = id(work.Id, `${wp}.Id`);
       requiredString(work.Name, `${wp}.Name`);
       const trains = array(work.Trains, `${wp}.Trains`).map((train, ti) => {
         const tp = `${wp}.Trains[${ti}]`;
         if (!record(train)) throw new Error(`${tp} はオブジェクトである必要があります`);
-        requiredString(train.Id, `${tp}.Id`);
+        const trainId = id(train.Id, `${tp}.Id`);
         const rows = array(train.TimetableRows ?? [], `${tp}.TimetableRows`).map((row, ri) => {
           const rp = `${tp}.TimetableRows[${ri}]`;
           if (!record(row)) throw new Error(`${rp} はオブジェクトである必要があります`);
-          requiredString(row.Id, `${rp}.Id`);
+          const rowId = id(row.Id, `${rp}.Id`);
           requiredString(row.StationName, `${rp}.StationName`);
-          return { ...row, IsInfoRow: row.IsInfoRow ?? (row.RecordType === 2 || row.RecordType === 3) } as TimetableRow;
+          return { ...row, Id: rowId, IsInfoRow: row.IsInfoRow ?? (row.RecordType === 2 || row.RecordType === 3) } as TimetableRow;
         });
-        return { ...train, TimetableRows: rows } as Train;
+        return { ...train, Id: trainId, TimetableRows: rows } as Train;
       });
-      return { ...work, Trains: trains } as Work;
+      // A missing NextTrainId follows the next JSON entry; an explicit empty
+      // string ends the chain, matching LoaderJson.
+      trains.forEach((train, index) => {
+        if (train.NextTrainId == null) train.NextTrainId = trains[index + 1]?.Id;
+      });
+      return { ...work, Id: workId, Trains: trains } as Work;
     });
-    return { ...group, Works: works } as WorkGroup;
+    return { ...group, Id: groupId, Works: works } as WorkGroup;
   });
 }
 

@@ -38,12 +38,15 @@ export function StartHomePage({ onPrivacyAccepted }: { onPrivacyAccepted?: () =>
   }, [theme]);
   useEffect(() => {
     const source = readTimetableSource();
-    if (source && privacyAccepted) showSource({ ...source, autoOpen: false });
+    if (source && privacyAccepted) showSource({ ...source, autoOpen: false }, true);
   }, []);
-  function showSource(source: TimetableSource) {
+  function showSource(source: TimetableSource, restore = false) {
     saveTimetableSource(source);
     setGroups(source.groups); setSourceName(source.name); setServerIcon(source.icon ? source.icon.startsWith('data:') ? source.icon : `data:image/png;base64,${source.icon}` : null);
-    setSelectedGroupId(''); setSelectedWorkId(''); setMode('home'); setError('');
+    const group = restore ? source.groups.find(item => item.Id === sessionStorage.getItem('trvis-selected-group')) ?? (source.groups.length === 1 ? source.groups[0] : undefined) : source.groups.length === 1 ? source.groups[0] : undefined;
+    const work = group && (restore ? group.Works.find(item => item.Id === sessionStorage.getItem('trvis-selected-work')) ?? group.Works[0] : group.Works[0]);
+    if (!restore) for (const key of ['trvis-selected-group', 'trvis-selected-work', 'trvis-selected-train']) sessionStorage.removeItem(key);
+    setSelectedGroupId(group?.Id ?? ''); setSelectedWorkId(work?.Id ?? ''); setMode('home'); setError('');
     if (source.autoOpen) {
       const group = source.groups[0]; const work = group?.Works[0];
       if (group && work) {
@@ -99,8 +102,8 @@ export function StartHomePage({ onPrivacyAccepted }: { onPrivacyAccepted?: () =>
     </div>}
     {mode === 'home' && <div className="start-home-loaded">
       <div className="start-home-source">{serverIcon ? <img className="start-home-source-icon" src={serverIcon} alt="" /> : <span className="start-home-flask start-home-material" aria-hidden="true">{materialIcons.demo}</span>}<span>{sourceName}</span></div>
-      <div className="start-home-groups"><h2>Work Group</h2><div className="start-home-group-list">{groups.map(group => <button type="button" key={group.Id} aria-pressed={selectedGroupId === group.Id} className={selectedGroupId === group.Id ? 'selected' : ''} onClick={() => { setSelectedGroupId(group.Id); setSelectedWorkId(group.Works[0]?.Id ?? ''); }}><span>{group.Name}</span><small>{english ? 'Works' : 'Work 数'}: {group.Works.length}</small></button>)}</div></div>
-      <div className="start-home-works"><h2>Work</h2><div className="start-home-work-list">{selectedGroup?.Works.map(work => <button type="button" key={work.Id} aria-pressed={selectedWorkId === work.Id} onClick={() => setSelectedWorkId(work.Id)}>{work.Name}</button>)}</div><div className="start-home-work-actions"><button type="button" onClick={() => { clearTimetableSource(); setGroups([]); setMode('start'); }}>{english ? 'Close' : '閉じる'}</button><button type="button" disabled={!selectedGroup || !selectedWorkId} onClick={() => {
+      <div className={`start-home-groups ${selectedGroup ? 'picked' : ''}`}><h2>Work Group</h2>{selectedGroup ? <button type="button" className="start-home-selection-chip" aria-label={english ? 'Change Work Group' : 'Work Groupを変更'} onClick={() => { setSelectedGroupId(''); setSelectedWorkId(''); }}><span aria-hidden="true">✓</span><strong>{selectedGroup.Name}</strong><small>{english ? 'Change' : '変更'}</small></button> : <div className="start-home-group-list">{groups.map(group => <button type="button" key={group.Id} onClick={() => { setSelectedGroupId(group.Id); setSelectedWorkId(group.Works.length === 1 ? group.Works[0].Id : ''); }}><span>{group.Name}</span><small>{english ? 'Works' : 'Work 数'}: {group.Works.length}</small></button>)}</div>}</div>
+      <div className={`start-home-works ${selectedGroup && !selectedWorkId ? 'choosing' : ''}`}><h2>Work</h2>{selectedGroup && (selectedWorkId ? <button type="button" className="start-home-selection-chip" aria-label={english ? 'Change Work' : 'Workを変更'} onClick={() => setSelectedWorkId('')}><span aria-hidden="true">✓</span><strong>{selectedGroup.Works.find(work => work.Id === selectedWorkId)?.Name}</strong><small>{english ? 'Change' : '変更'}</small></button> : <div className="start-home-work-list">{selectedGroup.Works.map(work => <button type="button" key={work.Id} onClick={() => setSelectedWorkId(work.Id)}><span>{work.Name}</span><small>{work.AffectDate && `${english ? 'Date' : '行路施行日'}: ${work.AffectDate.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1/$2/$3')} · `}{english ? 'Trains' : '列車数'}: {work.Trains.length}</small></button>)}</div>)}<div className="start-home-work-actions"><button type="button" onClick={() => { clearTimetableSource(); setGroups([]); setMode('start'); }}>{english ? 'Close' : '閉じる'}</button><button type="button" disabled={!selectedGroup || !selectedWorkId} onClick={() => {
         if (!selectedGroup || !selectedWorkId) return;
         sessionStorage.setItem('trvis-selected-group', selectedGroup.Id);
         sessionStorage.setItem('trvis-selected-work', selectedWorkId);
