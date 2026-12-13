@@ -2,16 +2,26 @@ name: Web E2E
 
 on:
   push:
+    branches:
+      - main
     paths:
       - 'TRViS.Web/**'
       - 'TRViS.UITests.Apple/Sources/iOS/ScreenshotRegressionTests.swift'
+      - 'TRViS.UITests.Apple/Screenshots/**'
+      - 'TRViS.IO.Tests/Resources/db.sample.json'
       - '.github/workflows/web-e2e.yml'
   pull_request:
     paths:
       - 'TRViS.Web/**'
       - 'TRViS.UITests.Apple/Sources/iOS/ScreenshotRegressionTests.swift'
+      - 'TRViS.UITests.Apple/Screenshots/**'
+      - 'TRViS.IO.Tests/Resources/db.sample.json'
       - '.github/workflows/web-e2e.yml'
   workflow_dispatch:
+
+concurrency:
+  group: web-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   e2e:

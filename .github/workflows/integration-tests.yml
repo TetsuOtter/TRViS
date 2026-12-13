@@ -2,11 +2,45 @@ name: Integration Tests
 
 on:
   push:
+    paths:
+      - 'TRViS.Core/**'
+      - 'TRViS.ILocationService/**'
+      - 'TRViS.IO.ILoader/**'
+      - 'TRViS.NetworkSyncService.IntegrationTests/**'
+      - 'TRViS.NetworkSyncService/**'
+      - 'TRViS.ReferenceServer/**'
+      - 'global.json'
+      - 'TRViS.sln'
+      - '*.props'
+      - '*.targets'
+      - 'NuGet.Config'
+      - 'nuget.config'
+      - 'docker-compose.integration-tests.yml'
+      - '.dockerignore'
+      - '!TRViS.Web/**'
     branches:
       - main
   pull_request:
+    paths:
+      - 'TRViS.Core/**'
+      - 'TRViS.ILocationService/**'
+      - 'TRViS.IO.ILoader/**'
+      - 'TRViS.NetworkSyncService.IntegrationTests/**'
+      - 'TRViS.NetworkSyncService/**'
+      - 'TRViS.ReferenceServer/**'
+      - 'global.json'
+      - 'TRViS.sln'
+      - '*.props'
+      - '*.targets'
+      - 'NuGet.Config'
+      - 'nuget.config'
+      - 'docker-compose.integration-tests.yml'
+      - '.dockerignore'
+      - '!TRViS.Web/**'
     branches:
       - main
+
+  workflow_dispatch:
 
 jobs:
   integration-tests:

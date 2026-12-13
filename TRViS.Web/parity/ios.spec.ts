@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, mockCrashlytics, seedTimetable } from '../tests/test-fixtures';
 import { PNG } from 'pngjs';
 
 const root = path.resolve('..');
@@ -23,7 +23,7 @@ const timetableStates = [
 ] as const;
 const hakoStates = ['dtac-hako', 'dtac-hako-shiken9091', 'dtac-hako-shiken9091-remarks'] as const;
 type Device = typeof devices[number];
-type MatrixEntry = { id: string; status: 'pass' | 'fail' | 'unimplemented'; difference?: number; reason?: string; iosImage?: string; webImage?: string; diffImage?: string };
+type MatrixEntry = { id: string; status: 'pass' | 'fail' | 'unimplemented' | 'expected-difference'; difference?: number; reason?: string; iosImage?: string; webImage?: string; diffImage?: string };
 
 function maskLikeIos(data: PNG, device: Device): void {
   if (webVisual) return;
@@ -97,10 +97,12 @@ test('iPad timetable OpenCloseButton matches the iOS pixels in both themes', asy
   test.skip(webVisual, 'The Web matrix uses its own baselines.');
   for (const theme of themes) {
     const context = await browser.newContext({ viewport: { width: 744, height: 1133 }, deviceScaleFactor: 2, locale: 'ja-JP', colorScheme: theme });
+    await mockCrashlytics(context);
     const page = await context.newPage();
-    await page.addInitScript(value => { localStorage.setItem('trvis-theme', value); localStorage.setItem('trvis-privacy-accepted', 'yes'); }, theme);
+    await seedTimetable(page, true);
+    await page.addInitScript(value => { localStorage.setItem('trvis-theme', value); localStorage.setItem('trvis-privacy-accepted', 'yes'); localStorage.setItem('trvis-privacy-version', '2026-12-crashlytics-v1'); }, theme);
     await page.goto('/?testClock=09%3A41%3A00&seedHorizontal=1');
-    await expect(page.locator('.trvis-timetable tbody tr')).toHaveCount(18);
+    await expect(page.locator('.trvis-timetable tbody tr[data-row-id]')).toHaveCount(18);
     const expected = PNG.sync.read(fs.readFileSync(path.join(baselineRoot, 'ipad-mini-a17', theme, 'ja', 'dtac-timetable-shiken9091.png')));
     const actual = PNG.sync.read(await page.screenshot());
     let changed = 0;
@@ -119,8 +121,10 @@ test('iPad timetable 交直切換2 text has the iOS bounds', async ({ browser })
   test.skip(webVisual, 'The Web matrix uses its own baselines.');
   for (const theme of themes) {
     const context = await browser.newContext({ viewport: { width: 744, height: 1133 }, deviceScaleFactor: 2, locale: 'ja-JP', colorScheme: theme });
+    await mockCrashlytics(context);
     const page = await context.newPage();
-    await page.addInitScript(value => { localStorage.setItem('trvis-theme', value); localStorage.setItem('trvis-privacy-accepted', 'yes'); }, theme);
+    await seedTimetable(page, true);
+    await page.addInitScript(value => { localStorage.setItem('trvis-theme', value); localStorage.setItem('trvis-privacy-accepted', 'yes'); localStorage.setItem('trvis-privacy-version', '2026-12-crashlytics-v1'); }, theme);
     await page.goto('/?testClock=09%3A41%3A00&seedHorizontal=1');
     const expected = PNG.sync.read(fs.readFileSync(path.join(baselineRoot, 'ipad-mini-a17', theme, 'ja', 'dtac-timetable-shiken9091.png')));
     const actual = PNG.sync.read(await page.screenshot());
@@ -146,8 +150,10 @@ test('iPad timetable 交直切換2 text has the iOS bounds', async ({ browser })
 test('iPad two-line track label matches the iOS line positions', async ({ browser }) => {
   test.skip(webVisual, 'The Web matrix uses its own baselines.');
   const context = await browser.newContext({ viewport: { width: 744, height: 1133 }, deviceScaleFactor: 2, locale: 'ja-JP', colorScheme: 'light' });
+  await mockCrashlytics(context);
   const page = await context.newPage();
-  await page.addInitScript(() => { localStorage.setItem('trvis-theme', 'light'); localStorage.setItem('trvis-privacy-accepted', 'yes'); });
+    await seedTimetable(page, true);
+  await page.addInitScript(() => { localStorage.setItem('trvis-theme', 'light'); localStorage.setItem('trvis-privacy-accepted', 'yes'); localStorage.setItem('trvis-privacy-version', '2026-12-crashlytics-v1'); });
   await page.goto('/?testClock=09%3A41%3A00&seedHorizontal=1');
   const expected = PNG.sync.read(fs.readFileSync(path.join(baselineRoot, 'ipad-mini-a17', 'light', 'ja', 'dtac-timetable-shiken9091.png')));
   const actual = PNG.sync.read(await page.screenshot());
@@ -185,8 +191,14 @@ test('all 160 states are compared with the selected visual baselines', async ({ 
     const expectedFirst = PNG.sync.read(fs.readFileSync(path.join(baselineRoot, device, theme, lang, `${timetableStates[0]}.png`)));
     const viewport = device === 'ipad-mini-a17' ? { width: 744, height: 1133 } : { width: 852, height: 393 };
     const context = await browser.newContext({ viewport, deviceScaleFactor: device === 'ipad-mini-a17' ? 2 : 3, locale: lang === 'ja' ? 'ja-JP' : 'en-US', colorScheme: theme });
+    await mockCrashlytics(context);
     const page = await context.newPage();
-    await page.addInitScript(value => { localStorage.setItem('trvis-theme', value); localStorage.setItem('trvis-privacy-accepted', 'yes'); }, theme);
+    await seedTimetable(page, true);
+    await page.addInitScript(value => {
+      localStorage.setItem('trvis-theme', value);
+      if (new URLSearchParams(location.search).get('privacy') === 'unagreed') localStorage.removeItem('trvis-privacy-accepted');
+      else localStorage.setItem('trvis-privacy-accepted', 'yes'); localStorage.setItem('trvis-privacy-version', '2026-12-crashlytics-v1');
+    }, theme);
     let stateError = '';
     try {
       if (device === 'iphone' && theme === 'light' && lang === 'ja') await page.setViewportSize({ width: 393, height: 852 });
@@ -220,6 +232,9 @@ test('all 160 states are compared with the selected visual baselines', async ({ 
       entries.push({ id: startId, status: isWithinLimit(startResult.fraction) ? 'pass' : 'fail', difference: startResult.fraction, webImage: path.relative(root, startWebImage), diffImage: path.relative(root, startDiffImage) });
       await page.locator('.start-home-links button').first().click();
       await expect(page.locator('.privacy-document h1')).toBeVisible();
+      await expect(page.locator('.privacy-document')).toContainText('任意の利用状況収集');
+      await expect(page.locator('.privacy-policy-dialog')).toHaveAttribute('lang', lang);
+      await expect(page.locator('.privacy-document')).toHaveAttribute('lang', 'ja');
       const privacyId = `${device}/${theme}/${lang}/privacyPolicy`;
       const privacyExpected = PNG.sync.read(fs.readFileSync(path.join(baselineRoot, `${privacyId}.png`)));
       const privacyActual = fitToBaseline(PNG.sync.read(await page.screenshot()), privacyExpected);
@@ -231,7 +246,8 @@ test('all 160 states are compared with the selected visual baselines', async ({ 
       const privacyDiffImage = path.join(evidenceDir, `${privacyStem}-diff.png`);
       fs.writeFileSync(privacyWebImage, PNG.sync.write(privacyActual));
       if (privacyResult.diff) fs.writeFileSync(privacyDiffImage, PNG.sync.write(privacyResult.diff));
-      entries.push({ id: privacyId, status: isWithinLimit(privacyResult.fraction) ? 'pass' : 'fail', difference: privacyResult.fraction, webImage: path.relative(root, privacyWebImage), diffImage: path.relative(root, privacyDiffImage) });
+      const webPrivacyDifference = !webVisual && !isWithinLimit(privacyResult.fraction);
+      entries.push({ id: privacyId, status: webPrivacyDifference ? 'expected-difference' : isWithinLimit(privacyResult.fraction) ? 'pass' : 'fail', reason: webPrivacyDifference ? 'Japanese Web-specific policy and optional Analytics consent, as requested, replace the native policy.' : undefined, difference: privacyResult.fraction, webImage: path.relative(root, privacyWebImage), diffImage: path.relative(root, privacyDiffImage) });
       await page.locator('.privacy-policy-dialog header button').click();
       await page.locator('.start-home-main-actions .server').click();
       await expect(page.locator('.connect-server-dialog')).toBeVisible();
@@ -248,8 +264,10 @@ test('all 160 states are compared with the selected visual baselines', async ({ 
       if (serverResult.diff) fs.writeFileSync(serverDiffImage, PNG.sync.write(serverResult.diff));
       entries.push({ id: serverId, status: isWithinLimit(serverResult.fraction) ? 'pass' : 'fail', difference: serverResult.fraction, webImage: path.relative(root, serverWebImage), diffImage: path.relative(root, serverDiffImage) });
       await page.locator('.connect-server-heading button').click();
+      const chooserPromise = page.waitForEvent('filechooser');
       await page.locator('.start-home-main-actions .file').click();
-      await expect(page.locator('.select-file-dialog')).toBeVisible();
+      await (await chooserPromise).setFiles([]);
+      await expect(page.locator('.select-file-dialog')).toHaveCount(0);
       const fileId = `${device}/${theme}/${lang}/selectFile`;
       const fileExpected = PNG.sync.read(fs.readFileSync(path.join(baselineRoot, `${fileId}.png`)));
       const fileActual = fitToBaseline(PNG.sync.read(await page.screenshot()), fileExpected);
@@ -261,10 +279,11 @@ test('all 160 states are compared with the selected visual baselines', async ({ 
       const fileDiffImage = path.join(evidenceDir, `${fileStem}-diff.png`);
       fs.writeFileSync(fileWebImage, PNG.sync.write(fileActual));
       if (fileResult.diff) fs.writeFileSync(fileDiffImage, PNG.sync.write(fileResult.diff));
-      entries.push({ id: fileId, status: isWithinLimit(fileResult.fraction) ? 'pass' : 'fail', difference: fileResult.fraction, webImage: path.relative(root, fileWebImage), diffImage: path.relative(root, fileDiffImage) });
-      await page.locator('.select-file-heading button').click();
+      const nativePickerDifference = !webVisual && !isWithinLimit(fileResult.fraction);
+      entries.push({ id: fileId, status: nativePickerDifference ? 'expected-difference' : isWithinLimit(fileResult.fraction) ? 'pass' : 'fail', reason: nativePickerDifference ? 'Web launches the browser file picker directly, without the native storage dialog, as requested.' : undefined, difference: fileResult.fraction, webImage: path.relative(root, fileWebImage), diffImage: path.relative(root, fileDiffImage) });
+
       await page.locator('.start-home-links button').last().click();
-      await expect(page.locator('.third-party-list button')).toHaveCount(5);
+      await expect(page.locator('.third-party-list button span').getByText('firebase', { exact: true })).toBeVisible();
       const licensesId = `${device}/${theme}/${lang}/thirdPartyLicenses`;
       const licensesExpected = PNG.sync.read(fs.readFileSync(path.join(baselineRoot, `${licensesId}.png`)));
       const licensesActual = fitToBaseline(PNG.sync.read(await page.screenshot()), licensesExpected);
@@ -311,7 +330,7 @@ test('all 160 states are compared with the selected visual baselines', async ({ 
       entries.push({ id: iconId, status: isWithinLimit(iconResult.fraction) ? 'pass' : 'fail', difference: iconResult.fraction, webImage: path.relative(root, iconWebImage), diffImage: path.relative(root, iconDiffImage) });
       if (device === 'iphone' && theme === 'light' && lang === 'ja') await page.setViewportSize(viewport);
       await page.goto('/?testClock=09%3A41%3A00&seedHorizontal=1');
-      await expect(page.locator('.trvis-timetable tbody tr')).toHaveCount(18);
+      await expect(page.locator('.trvis-timetable tbody tr[data-row-id]')).toHaveCount(18);
       for (const screen of timetableStates) {
         if (screen.endsWith('-remarks')) await page.getByRole('button', { name: '注意事項を開く' }).click({ timeout: 5_000 });
         if (screen.endsWith('-open')) await page.getByRole('button', { name: '列車情報を開く' }).click({ timeout: 5_000 });
@@ -383,15 +402,23 @@ test('all 160 states are compared with the selected visual baselines', async ({ 
       const horizontalMasked = PNG.sync.read(PNG.sync.write(horizontalActual));
       maskLikeIos(horizontalMasked, device);
       const horizontalResult = compare(horizontalMasked, horizontalExpected);
+      // The Web viewer intentionally fills the area below AppBar, including in dark landscape.
+      // The iOS capture still has 60px side margins and a bottom gap. Check the requested
+      // geometry directly; Web baselines continue to compare every pixel of this screen.
+      const appBar = (await page.locator('.horizontal-app-page header').boundingBox())!;
+      expect(await page.locator('.horizontal-app-page main').boundingBox()).toEqual({ x: 0, y: appBar.height, width: viewport.width, height: viewport.height - appBar.height });
+      const fullAreaDifference = !webVisual && !isWithinLimit(horizontalResult.fraction);
       const horizontalStem = horizontalId.replaceAll('/', '--');
       const horizontalWebImage = path.join(evidenceDir, `${horizontalStem}-web.png`);
       const horizontalDiffImage = path.join(evidenceDir, `${horizontalStem}-diff.png`);
       fs.writeFileSync(horizontalWebImage, PNG.sync.write(horizontalActual));
       if (horizontalResult.diff) fs.writeFileSync(horizontalDiffImage, PNG.sync.write(horizontalResult.diff));
-      entries.push({ id: horizontalId, status: isWithinLimit(horizontalResult.fraction) ? 'pass' : 'fail', difference: horizontalResult.fraction, webImage: path.relative(root, horizontalWebImage), diffImage: path.relative(root, horizontalDiffImage) });
+      entries.push({ id: horizontalId, status: fullAreaDifference ? 'expected-difference' : isWithinLimit(horizontalResult.fraction) ? 'pass' : 'fail', reason: fullAreaDifference ? 'Web fills the entire area below AppBar as requested; the iOS capture has side and bottom margins.' : undefined, difference: horizontalResult.fraction, webImage: path.relative(root, horizontalWebImage), diffImage: path.relative(root, horizontalDiffImage) });
       if (device === 'iphone') await page.setViewportSize({ width: 393, height: 852 });
       await page.goto('/settings');
       await expect(page.locator('.settings-page')).toBeVisible();
+      await expect(page.locator('.analytics-preferences input')).not.toBeChecked();
+      await expect(page.locator('.analytics-preferences')).toContainText('Google Analytics');
       const settingsId = `${device}/${theme}/${lang}/settings`;
       const settingsExpected = PNG.sync.read(fs.readFileSync(path.join(baselineRoot, `${settingsId}.png`)));
       const settingsActual = fitToBaseline(PNG.sync.read(await page.screenshot()), settingsExpected);
@@ -403,7 +430,26 @@ test('all 160 states are compared with the selected visual baselines', async ({ 
       const settingsDiffImage = path.join(evidenceDir, `${settingsStem}-diff.png`);
       fs.writeFileSync(settingsWebImage, PNG.sync.write(settingsActual));
       if (settingsResult.diff) fs.writeFileSync(settingsDiffImage, PNG.sync.write(settingsResult.diff));
-      entries.push({ id: settingsId, status: isWithinLimit(settingsResult.fraction) ? 'pass' : 'fail', difference: settingsResult.fraction, webImage: path.relative(root, settingsWebImage), diffImage: path.relative(root, settingsDiffImage) });
+      // The native baseline has no Web Analytics preference. An intentional
+      // difference is allowed only if the remaining shared UI still meets 10%.
+      let analyticsPreferenceDifference = false;
+      if (!webVisual && !isWithinLimit(settingsResult.fraction)) {
+        const sharedActual = PNG.sync.read(PNG.sync.write(settingsMasked));
+        const sharedExpected = PNG.sync.read(PNG.sync.write(settingsExpected));
+        const box = (await page.locator('.settings-card').filter({ has: page.locator('.analytics-preferences') }).boundingBox())!;
+        const scale = sharedActual.width / page.viewportSize()!.width;
+        for (const picture of [sharedActual, sharedExpected]) {
+          for (let y = Math.max(0, Math.floor(box.y * scale)); y < Math.min(picture.height, Math.ceil((box.y + box.height) * scale)); y++) {
+            for (let x = Math.max(0, Math.floor(box.x * scale)); x < Math.min(picture.width, Math.ceil((box.x + box.width) * scale)); x++) {
+              const offset = (y * picture.width + x) * 4;
+              picture.data[offset] = picture.data[offset + 1] = picture.data[offset + 2] = 0;
+              picture.data[offset + 3] = 255;
+            }
+          }
+        }
+        analyticsPreferenceDifference = isWithinLimit(compare(sharedActual, sharedExpected).fraction);
+      }
+      entries.push({ id: settingsId, status: analyticsPreferenceDifference ? 'expected-difference' : isWithinLimit(settingsResult.fraction) ? 'pass' : 'fail', reason: analyticsPreferenceDifference ? 'Web-only Analytics preference; shared settings UI remains within 10% when that control is excluded.' : undefined, difference: settingsResult.fraction, webImage: path.relative(root, settingsWebImage), diffImage: path.relative(root, settingsDiffImage) });
       if (device === 'iphone') await page.setViewportSize(viewport);
       await page.goto('/?testClock=09%3A41%3A00&seedNotification=1');
       await expect(page.locator('.notification-banner')).toBeVisible();
@@ -447,8 +493,9 @@ test('all 160 states are compared with the selected visual baselines', async ({ 
   const passed = entries.filter(entry => entry.status === 'pass');
   const failed = entries.filter(entry => entry.status === 'fail');
   const missing = entries.filter(entry => entry.status === 'unimplemented');
-  console.log(`${webVisual ? 'Web' : 'iOS/Web'} Visual Regression: ${passed.length} pass, ${failed.length} ${webVisual ? 'at least' : 'over'} ${limit * 100}%, ${missing.length} unimplemented, ${entries.length} total`);
-  for (const entry of [...passed, ...failed]) console.log(`${entry.id}: ${((entry.difference ?? 1) * 100).toFixed(2)}% ${entry.status}`);
+  const expectedDifferences = entries.filter(entry => entry.status === 'expected-difference');
+  console.log(`${webVisual ? 'Web' : 'iOS/Web'} Visual Regression: ${passed.length} pass, ${failed.length} ${webVisual ? 'at least' : 'over'} ${limit * 100}%, ${missing.length} unimplemented, ${expectedDifferences.length} expected differences, ${entries.length} total`);
+  for (const entry of [...passed, ...failed, ...expectedDifferences]) console.log(`${entry.id}: ${((entry.difference ?? 1) * 100).toFixed(2)}% ${entry.status}${entry.reason ? ` (${entry.reason})` : ''}`);
   expect(entries).toHaveLength(160);
   expect(failed.length + missing.length, 'See matrix-results.json for every state and its Web result').toBe(0);
 });

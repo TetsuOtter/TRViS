@@ -2,9 +2,55 @@ name: UI Tests
 
 on:
   push:
+    paths:
+      - 'TRViS.Core/**'
+      - 'TRViS.DTAC.Logic/**'
+      - 'TRViS.ILocationService/**'
+      - 'TRViS.IO.ILoader/**'
+      - 'TRViS.IO/**'
+      - 'TRViS.LocationService/**'
+      - 'TRViS.NetworkSyncService/**'
+      - 'TRViS.TimetableService/**'
+      - 'TRViS/**'
+      - 'global.json'
+      - 'TRViS.sln'
+      - '*.props'
+      - '*.targets'
+      - 'NuGet.Config'
+      - 'nuget.config'
+      - 'docs/md/**'
+      - '.github/actions/**'
+      - '.github/scripts/**'
+      - 'scripts/**'
+      - 'TRViS.UITests/**'
+      - 'TRViS.UITests.Apple/**'
+      - '!TRViS.Web/**'
     branches:
       - main
   pull_request:
+    paths:
+      - 'TRViS.Core/**'
+      - 'TRViS.DTAC.Logic/**'
+      - 'TRViS.ILocationService/**'
+      - 'TRViS.IO.ILoader/**'
+      - 'TRViS.IO/**'
+      - 'TRViS.LocationService/**'
+      - 'TRViS.NetworkSyncService/**'
+      - 'TRViS.TimetableService/**'
+      - 'TRViS/**'
+      - 'global.json'
+      - 'TRViS.sln'
+      - '*.props'
+      - '*.targets'
+      - 'NuGet.Config'
+      - 'nuget.config'
+      - 'docs/md/**'
+      - '.github/actions/**'
+      - '.github/scripts/**'
+      - 'scripts/**'
+      - 'TRViS.UITests/**'
+      - 'TRViS.UITests.Apple/**'
+      - '!TRViS.Web/**'
     branches:
       - main
   workflow_dispatch:

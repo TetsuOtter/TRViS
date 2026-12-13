@@ -31,3 +31,5 @@
   .connect-server-dialog form{margin-top:16px}
   :root[data-theme="dark"] .connect-server-backdrop{background:#222}
 }
+
+.server-history-list{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto}.server-history-list button{padding:12px;border:1px solid #888;border-radius:8px;background:transparent;color:inherit;text-align:left}.server-history-list strong,.server-history-list small{display:block;overflow-wrap:anywhere}.server-load-error{color:#d22;overflow-wrap:anywhere}

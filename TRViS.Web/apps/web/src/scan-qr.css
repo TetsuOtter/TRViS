@@ -1,0 +1,3 @@
+.scan-qr-dialog{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#111;color:#fff;padding:12px;gap:8px}
+.scan-qr-dialog header{display:flex;justify-content:space-between;align-items:center}.scan-qr-dialog h2{font-size:20px;margin:0}.scan-qr-dialog header button{border:0;background:transparent;color:inherit;font-size:32px;padding:8px}
+.scan-qr-dialog p{margin:0}.scan-qr-dialog video{width:100%;flex:1;min-height:0;object-fit:contain;background:#000}.scan-qr-dialog [role=alert]{color:#ffb5b5}

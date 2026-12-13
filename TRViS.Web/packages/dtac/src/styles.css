@@ -41,7 +41,7 @@
 :root[data-theme="dark"] .trvis-with-remarks.trvis-native-notes .remarks-content{background:#252525}
 :root[data-theme="dark"] .trvis-with-remarks.hako-notes .remarks-heading button.native-open-toggle{background:#4a4a4a;color:#999}
 :root[data-theme="dark"] .trvis-with-remarks.hako-notes .remarks-content{background:#252525;color:#fff}
-@media(min-width:651px) and (max-width:850px),(min-width:851px) and (max-height:500px){
+@media all{
   .trvis-viewer{border:0;border-radius:0;background:#fff;color:#111;-webkit-font-smoothing:antialiased}
   .trvis-tabs{height:60px;padding:16px 12px 0;gap:16px;background:#eee;border:0}
   .trvis-tabs button{height:44px;min-width:136px;background:#ddd;color:#111;border-radius:6px 6px 0 0;font-size:17px;box-shadow:none}
@@ -104,7 +104,7 @@
   .trvis-native-notes h2{font-family:'Hiragino Sans W6','Hiragino Sans',sans-serif;font-size:28px;letter-spacing:0;margin:0 0 3px;padding:4px 8px}.trvis-native-notes h2 button{float:right;background:#fff;color:#999;border:0;border-radius:4px;padding:0 10px;letter-spacing:0;font-size:28px;line-height:40px}
   .trvis-native-notes .remarks-content{height:calc(100% - 70px);margin:0;padding:7px;background:#fff;color:#333;white-space:pre-line;font-size:15px}
 }
-@media(min-width:651px) and (max-width:850px),(min-width:851px) and (max-height:500px){
+@media all{
   .trvis-table-scroll{position:relative;background:#fff}
   .trvis-table-scroll::before{content:"";position:absolute;inset:0;background:url('./appiconfg.png') center 74px / 505px 505px no-repeat;opacity:.04;pointer-events:none}
   :root[data-watermark="off"] .trvis-table-scroll::before{display:none}
@@ -116,7 +116,7 @@
   .trvis-train-meta>div strong{padding:14px 8px 0 34px}
   .trvis-train-meta small{line-height:1.1}
   .trvis-native-preface>div:nth-child(3){gap:36px;padding-right:90px}
-  .trvis-native-preface>div:nth-child(3)>span:nth-child(2){white-space:pre-line;line-height:1.25}
+  .trvis-native-preface>div:nth-child(3)>.begin-remarks{white-space:pre-line;line-height:1.25}
   .trvis-timetable thead th:nth-child(8){font-size:0}
   .trvis-timetable .native-header-marker{position:relative;display:block;width:56px;height:44px;margin:auto;background:#fefefe;border-radius:4px;color:#111}
   .trvis-timetable .native-header-marker>span:first-child{position:absolute;top:7.5px;left:4.5px;font-size:16px;font-weight:700;white-space:nowrap}
@@ -192,7 +192,7 @@
   .trvis-native-preface>div:nth-child(3)::before{left:53px}
   .trvis-native-preface>div:nth-child(3)::after{left:193px}
   .trvis-native-preface>div:nth-child(3)>strong{grid-column:2;grid-row:1;width:auto;margin:0 16px;align-self:center;background:#fefefe;border:0;border-radius:4px;box-shadow:2px 2px 2px #0003}
-  .trvis-native-preface>div:nth-child(3)>span:nth-child(2){grid-column:3 / span 6;grid-row:1;align-self:end;margin:0 0 7px 20px;line-height:1.35}
+  .trvis-native-preface>div:nth-child(3)>.begin-remarks{grid-column:3 / span 6;grid-row:1;align-self:end;margin:0 0 7px 20px;line-height:1.35}
   .trvis-native-preface>div:nth-child(3)>span.destination-label{grid-column:7 / span 2;grid-row:1;align-self:start;margin:3px 0 0 -1px;transform:scaleX(.95);transform-origin:left center}
   .trvis-native-controls>span:first-child{transform:translateY(1.5px);font-size:20px;line-height:1.2}
   .trvis-native-notes h2{transform:translateY(-4.5px)}
@@ -207,7 +207,7 @@
   .trvis-vertical.remarks-closed .trvis-table-scroll{height:calc(408px + (100vh - 889px) - 64px);max-height:none}
   .trvis-vertical.header-closed.remarks-closed .trvis-table-scroll{height:calc(503px + (100vh - 889px) - 64px)}
 }
-@media(min-width:651px) and (max-width:850px),(min-width:851px) and (max-height:500px){
+@media all{
   :root[data-theme="dark"] .trvis-viewer{background:#252525;color:#fff}
   :root[data-theme="dark"] .trvis-tabs{background:#050505}
   :root[data-theme="dark"] .trvis-tabs button{background:#141414;color:#fff}
@@ -294,8 +294,24 @@
   :root[data-theme="dark"] .trvis-timetable{color:#fff}
 }
 
+/* Desktop uses the tablet controls and gives the remaining height to the content. */
+@media(min-width:851px) and (min-height:501px){
+  .trvis-viewer{display:flex;flex-direction:column;min-height:0}
+  .trvis-tabs{flex:none}
+  .trvis-viewer>[role="tabpanel"]{flex:1;min-height:0}
+  .trvis-vertical{height:100%;display:flex;flex-direction:column}
+  .trvis-native-controls,.trvis-train-meta,.trvis-native-preface{flex:none}
+  .trvis-table-scroll,
+  .trvis-vertical.header-closed .trvis-table-scroll,
+  .trvis-vertical.remarks-closed .trvis-table-scroll,
+  .trvis-vertical.header-closed.remarks-closed .trvis-table-scroll{flex:1;min-height:100px;height:auto;max-height:none}
+  .trvis-native-notes{flex:none;height:220px;min-height:0}
+  .trvis-hako{height:100%}
+  .trvis-train-meta{grid-template-columns:36% 17% minmax(0,1fr) 22%}
+}
+
 /* ViewHost AppBar and tabs use the same portrait geometry for every renderer. */
-@media(max-width:650px) and (orientation:portrait){
+@media(max-width:650px){
   .trvis-with-remarks.hako-notes .remarks-heading strong,
   .trvis-with-remarks.trvis-native-notes .remarks-heading strong{letter-spacing:0}
   .app-shell:has(.trvis-viewer){background:#fff}
@@ -324,3 +340,198 @@
   :root[data-theme="dark"] .app-shell:has(.trvis-viewer) .trvis-tabs button{background:#141414;color:#fff}
   :root[data-theme="dark"] .app-shell:has(.trvis-viewer) .trvis-tabs button.active{background:#252525}
 }
+
+/* Match VerticalTimetableColumnVisibilityState at phone and Split View widths. */
+@media(min-width:568px) and (max-width:743px){
+  .trvis-timetable th:nth-child(1){width:54px}
+  .trvis-timetable th:nth-child(2){width:140px}
+  .trvis-timetable th:nth-child(3),.trvis-timetable th:nth-child(4){width:134px}
+  .trvis-timetable th:nth-child(5){width:54px}
+  .trvis-timetable th:nth-child(6){width:60px}
+  .trvis-timetable th:nth-child(7){width:auto}
+  .trvis-timetable th:nth-child(8){width:64px}
+}
+@media(max-width:735px){
+  .trvis-timetable thead th:nth-child(6),.trvis-timetable tbody tr:not(.info)>:nth-child(6){display:none}
+}
+@media(max-width:666px){
+  .trvis-timetable th:nth-child(1){width:4px}
+  .trvis-timetable .drive-time>*{visibility:hidden}
+  .trvis-timetable thead th:first-child{font-size:0;padding:0}
+  .trvis-timetable tbody td.drive-time{padding:0}
+}
+@media(max-width:650px){
+  .app-shell:has(.trvis-viewer) .tablet-menu{top:auto}
+  .app-shell:has(.trvis-viewer) .sidebar.menu-open{display:flex;position:absolute;z-index:4;left:0;top:235px;width:min(300px,100vw);height:calc(100dvh - 235px);overflow:auto;background:var(--surface);box-shadow:5px 5px 20px #0004}
+  .trvis-native-controls{height:auto;min-height:68px;flex-wrap:wrap;gap:8px;padding:8px}
+  .trvis-native-controls>span:first-child{width:100%;flex:none;font-size:16px;white-space:nowrap}
+  .trvis-native-controls>span:first-child br{display:none}
+  .trvis-native-controls button.native-start{width:136px;font-size:22px}
+  .trvis-native-controls>.native-operation-switch{width:110px}
+  .trvis-native-controls>.native-horizontal-button{width:150px;font-size:22px}
+  .trvis-train-meta{grid-template-columns:36% 17% minmax(0,1fr) 22%}
+  .trvis-native-preface>div:nth-child(3){grid-template-columns:4px 100px minmax(0,1fr);height:60px}
+  .trvis-native-preface>div:nth-child(3)>.begin-remarks{grid-column:3;margin-left:8px;font-size:14px}
+  .trvis-native-preface>div:nth-child(3)>span.destination-label{grid-column:3;font-size:14px;justify-self:end;transform:none}
+  .trvis-native-preface>div:nth-child(3)::before{left:4px}
+  .trvis-native-preface>div:nth-child(3)::after{left:104px}
+  .trvis-native-preface>div:nth-child(3)>strong{margin:0 8px}
+  .trvis-native-notes{height:220px;min-height:0;flex:none}
+  .app-shell:has(.trvis-viewer) .trvis-viewer{display:flex;flex-direction:column;height:calc(100dvh - 109px);min-height:500px}
+  .trvis-viewer>[role="tabpanel"]{flex:1;min-height:0}
+  .trvis-vertical{height:100%;display:flex;flex-direction:column}
+  .trvis-tabs,.trvis-native-controls,.trvis-train-meta,.trvis-native-preface{flex:none}
+  .trvis-vertical .trvis-table-scroll,
+  .trvis-vertical.header-closed .trvis-table-scroll,
+  .trvis-vertical.remarks-closed .trvis-table-scroll,
+  .trvis-vertical.header-closed.remarks-closed .trvis-table-scroll{flex:1;min-height:100px;height:auto;max-height:none}
+  .trvis-tabs{overflow-x:auto;flex-shrink:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:auto}
+  .trvis-tabs button{flex-shrink:0}
+}
+@media(max-width:567px){
+  .trvis-train-meta{grid-template-columns:1fr}
+  .trvis-train-meta>div:not(:first-child){display:none}
+  .trvis-train-meta>div:first-child::before,.trvis-train-meta>div:first-child::after{display:none}
+  .trvis-timetable thead th:nth-child(n+7),.trvis-timetable tbody tr:not(.info)>:nth-child(n+7),.trvis-timetable tbody tr.info>td:last-child{display:none}
+  .trvis-timetable th:nth-child(2){width:auto;min-width:0}
+  .trvis-timetable th:nth-child(3),.trvis-timetable th:nth-child(4){width:110px}
+  .trvis-timetable th:nth-child(5){width:48px}
+  .trvis-timetable tbody th{min-width:0;padding:0}
+  .trvis-timetable tbody th .station-name{font-size:24px!important;margin:0;white-space:normal;overflow-wrap:anywhere}
+  .trvis-timetable .native-time{width:94px}
+  .trvis-timetable .native-time-main{width:72px;font-size:27px}
+  .trvis-timetable .native-time-seconds{width:22px;font-size:13px}
+  .trvis-timetable tbody tr>:nth-child(2)>*,.trvis-timetable tbody tr>:nth-child(3)>.native-time,.trvis-timetable tbody tr>:nth-child(4)>.native-time{transform:none}
+  .trvis-timetable .native-bracket{font-size:24px}
+  .trvis-timetable .track-name{--track-base-size:26px}
+  .trvis-timetable thead .arrival-badge{margin:4px}
+  .trvis-timetable tbody .info-text{font-size:24px}
+}
+@media(max-width:374px){
+  .trvis-timetable th:nth-child(3),.trvis-timetable th:nth-child(4){width:96px}
+  .trvis-timetable .native-time{width:90px}
+  .trvis-timetable .native-time-main{width:68px;font-size:25px}
+  .trvis-timetable .native-time-seconds{width:22px}
+  .trvis-timetable tbody th .station-name{font-size:20px!important}
+}
+/* Row semantics and interactions shared with the native timetable. */
+.trvis-timetable tbody tr.pass{color:inherit}
+.trvis-timetable .pass-time{color:red}
+.trvis-timetable .native-pass-arrow{align-items:center;justify-content:center;transform:none!important}
+.native-last-stop{display:block;width:84px;height:24px;margin:auto;border-block:4px solid currentColor}
+.trvis-timetable .marker:disabled{opacity:.9;cursor:default}
+.trvis-timetable .native-header-marker{border:0;padding:0;cursor:pointer;font:inherit}
+.trvis-timetable .native-header-marker[aria-pressed=true]{outline:3px solid #080;outline-offset:1px}
+.trvis-popover-backdrop{position:fixed;inset:0;z-index:40;background:#0002;display:flex;align-items:flex-start;justify-content:flex-end;padding:150px 16px 16px}
+.marker-picker{width:240px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 170px);overflow:auto;background:var(--surface,#fff);color:var(--text,#111);border:1px solid #aaa;border-radius:6px;padding:8px;box-shadow:0 5px 20px #0005}
+.marker-picker>button{float:right}.marker-options{clear:both;display:grid;grid-template-columns:80px 1fr;gap:8px;padding-top:8px}.marker-options>div{display:flex;flex-direction:column;gap:4px}.marker-options button{padding:8px;border:1px solid #aaa;border-radius:4px;background:var(--surface,#fff);color:inherit}.marker-options button[aria-pressed=true]{outline:2px solid #080;outline-offset:-2px}
+.trvis-scroll-content{height:100%;overflow:auto;position:relative;z-index:1}
+.trvis-table-scroll{overflow:visible!important;isolation:isolate}
+.trvis-table-scroll::before{z-index:0}
+.trvis-tail tr{height:65px}
+.trvis-timetable .trvis-tail td{padding:0;height:65px;text-align:left;font-size:17px;font-weight:400;transform:none}
+.trvis-timetable .trvis-tail td>*{transform:none!important}
+.after-remarks{display:block;padding-left:26%;white-space:pre-line}
+.after-arrive{display:flex;align-items:stretch;gap:8px;height:65px;white-space:pre-line}.after-arrive b{display:grid;place-items:center;width:54px;flex:none;background:var(--trvis-table-head,#ddd);font-weight:400}
+.next-train-button{display:block;margin:8px auto;padding:8px 24px;max-width:95%;background:var(--trvis-surface,#fff);color:var(--trvis-text,#111);border:1px solid #aaa;border-radius:6px;box-shadow:2px 2px 3px #0003}
+.trvis-native-preface>div:nth-child(3)>.next-day-indicator{grid-column:1;grid-row:1;margin:0;transform:none;align-self:center;color:#33d;font-size:24px}
+.trvis-native-controls{column-gap:12px}
+.trvis-native-controls>span:first-child{box-sizing:content-box;padding-right:12px;white-space:nowrap}
+.trvis-with-remarks .remarks-content{overflow:auto}
+.trvis-vertical.remarks-open .trvis-native-notes,.trvis-hako.remarks-open .hako-notes{height:calc(64px + clamp(64px,25dvh,160px));min-height:0;padding-bottom:8px}
+.trvis-with-remarks.trvis-native-notes .remarks-content,.trvis-hako.remarks-open .hako-notes .remarks-content{height:calc(100% - 56px);min-height:0;overflow:auto}
+@media(max-width:650px){
+ .trvis-native-controls>span:first-child{box-sizing:border-box;padding-right:0}
+ .trvis-native-preface>div:nth-child(3)>.next-day-indicator{position:absolute;left:4px;top:0;font-size:16px}
+ .trvis-native-controls{column-gap:8px}
+}
+/* Every ViewHost gives the table the space left by the controls and remarks. */
+.trvis-viewer{height:100%;display:flex;flex-direction:column;min-height:0}
+.trvis-tabs{flex:none}
+.trvis-viewer>[role=tabpanel]{flex:1;min-height:0}
+.trvis-vertical{height:100%;display:flex;flex-direction:column;min-height:0}
+.trvis-native-controls,.trvis-train-meta,.trvis-native-preface{flex:none}
+.trvis-vertical .trvis-table-scroll,
+.trvis-vertical.header-closed .trvis-table-scroll,
+.trvis-vertical.remarks-closed .trvis-table-scroll,
+.trvis-vertical.header-closed.remarks-closed .trvis-table-scroll{flex:1;min-height:65px;height:auto;max-height:none}
+.trvis-native-notes{position:static;flex:none}
+.trvis-vertical.remarks-closed .trvis-native-notes{height:64px;min-height:64px}
+.trvis-with-remarks.trvis-native-notes .remarks-heading,.trvis-with-remarks.hako-notes .remarks-heading{height:56px;box-sizing:border-box;margin:0;padding:4px 8px}
+.trvis-hako.remarks-open .trvis-with-remarks.hako-notes .remarks-heading{height:56px;padding:4px 8px;margin:0}
+.trvis-with-remarks.trvis-native-notes .remarks-content,.trvis-hako.remarks-open .trvis-with-remarks.hako-notes .remarks-content{height:calc(100% - 56px);padding:0 7px 7px;margin:0 0 0;box-sizing:border-box}
+@media(max-width:650px){.trvis-hako{height:100%}}
+.trvis-vertical.remarks-open .trvis-with-remarks.trvis-native-notes,
+.trvis-hako.remarks-open .trvis-with-remarks.hako-notes{padding:8px 8px 0}
+@media(min-width:701px){
+ .trvis-native-controls{display:grid;grid-template-columns:minmax(198px,1fr) 172px 125px 40px;column-gap:8px}
+ .trvis-native-controls:has(.native-horizontal-button){grid-template-columns:minmax(198px,1fr) minmax(130px,172px) minmax(130px,172px) 125px 40px}
+ .trvis-native-controls>span:first-child{width:auto;min-width:0;box-sizing:border-box;padding:0 12px 0 6px}
+ .trvis-native-controls>.native-horizontal-button,.trvis-native-controls>button.native-start{width:100%}
+}
+@media(min-width:651px) and (max-width:700px){
+ .trvis-native-controls{height:auto;min-height:68px;flex-wrap:wrap}
+}
+/* WithRemarksView overlays its expanded content without moving the timetable. */
+.trvis-vertical{position:relative}
+.trvis-vertical-body{position:relative;flex:1;min-height:0}
+.trvis-vertical-content{height:100%;display:flex;flex-direction:column;min-height:0}
+.trvis-vertical.remarks-open{padding-bottom:64px}
+.trvis-vertical.remarks-open .trvis-native-notes{position:absolute;left:0;right:0;bottom:0;z-index:4}
+@media(max-width:650px),(max-height:500px){
+ .trvis-vertical-body{overflow:hidden;isolation:isolate}
+ .trvis-vertical-content{position:relative;z-index:1;display:block;overflow:auto}
+ .trvis-vertical-body::before{content:"";position:absolute;inset:0;background:url('./appiconfg.png') center / min(70vw,600px) auto no-repeat;opacity:.04;pointer-events:none;z-index:0}
+ :root[data-watermark="off"] .trvis-vertical-body::before{display:none}
+ .trvis-vertical .trvis-vertical-content .trvis-table-scroll{height:auto;max-height:none;min-height:0;flex:none;background:transparent}
+ .trvis-table-scroll::before{display:none}
+ .trvis-scroll-content{height:auto;overflow:visible}
+}
+/* Keep native device insets while allowing the remarks text itself to scroll. */
+.trvis-vertical,.trvis-hako{--remarks-safe-bottom:env(safe-area-inset-bottom,0px);--native-surface:#fff}
+:root[data-theme="dark"] .trvis-vertical{--native-surface:#252525}
+.trvis-vertical-content>.trvis-train-meta,.trvis-vertical-content>.trvis-native-preface{background:var(--native-surface)}
+.trvis-vertical.remarks-open .trvis-with-remarks.trvis-native-notes,
+.trvis-hako.remarks-open .trvis-with-remarks.hako-notes{height:calc(64px + clamp(64px,25dvh,160px) + var(--remarks-safe-bottom));padding-bottom:calc(8px + var(--remarks-safe-bottom))}
+@media(min-width:651px) and (max-width:850px) and (min-height:501px){
+ .trvis-vertical,.trvis-hako{--remarks-safe-bottom:max(20px,env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:650px){
+ .trvis-vertical,.trvis-hako{--remarks-safe-bottom:max(34px,env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:851px) and (max-height:500px){
+ .trvis-vertical{--remarks-safe-bottom:max(21px,env(safe-area-inset-bottom,0px));--native-surface:#fff}
+ :root[data-theme="dark"] .trvis-vertical{--native-surface:#fff}
+ .trvis-vertical.remarks-open .trvis-with-remarks.trvis-native-notes{padding-inline:75px}
+ .trvis-vertical.remarks-open .trvis-with-remarks.trvis-native-notes .remarks-heading{padding:5px 0}
+ .trvis-native-controls>span:first-child{padding-left:18px}
+}
+@media(min-width:701px) and (min-height:501px){
+ .trvis-native-controls{padding-right:0;grid-template-columns:minmax(198px,1fr) 172px 125px 60px}
+ .trvis-native-controls:has(.native-horizontal-button){grid-template-columns:minmax(198px,1fr) minmax(130px,172px) minmax(130px,172px) 125px 60px}
+ .trvis-native-controls>.native-open-toggle{margin-inline:auto;transform:none}
+}
+@media(min-width:701px){
+ .trvis-native-controls:has(.native-horizontal-button)>button.native-start{padding-inline:4px;gap:2px}
+}
+
+.next-train-button{width:calc(66.6667% - 64px);min-width:min(400px,calc(100% - 24px));max-width:calc(100% - 24px);margin:10px auto;padding:10px 16px;color:#fff;background:#007700;border:0;border-radius:4px;font-family:inherit;font-size:24px;font-weight:700;box-shadow:3px 3px 3px #0006;white-space:normal}
+@media(max-width:700px){.trvis-native-controls{justify-content:flex-end}.trvis-native-controls>span:first-child{text-align:left}.trvis-native-controls>.native-open-toggle{margin-left:0}}
+
+@media(max-width:700px){.trvis-native-controls>span:first-child{margin-right:auto}}
+
+/* Native marker toggle: dark green fill and white label/icon. */
+:root[data-theme] .trvis-timetable .native-header-marker[aria-pressed=true]{outline:0;background:#115511;color:#fff}
+:root[data-theme] .trvis-timetable .native-header-marker[aria-pressed=true] .trvis-material-icon{color:#fff}
+.after-arrive b{background:#ddd;color:#555}
+:root[data-theme="dark"] .after-arrive b{background:#3d3d3d;color:#fff}
+.trvis-timetable .drive-time{position:relative}
+.trvis-timetable .location-marker-box{position:absolute;inset:0;background:#008800;pointer-events:none;z-index:2;visibility:visible}
+.trvis-timetable .drive-time .location-marker-box{transform:none}
+.trvis-timetable .location-between .location-marker-box{top:50%;bottom:-50%}
+.trvis-timetable .location-station .drive-time,.trvis-timetable .location-between .drive-time{color:#fff;overflow:visible}
+.trvis-timetable .drive-time .native-drive-time{position:relative;z-index:3}
+.trvis-timetable .location-between .drive-time::after{content:"";position:absolute;left:0;width:var(--timetable-width);bottom:-2px;height:4px;background:#008800;pointer-events:none;z-index:1}
+
+/* Keep moving boxes and drive-time labels underneath the sticky header. */
+.trvis-timetable thead{z-index:4}
