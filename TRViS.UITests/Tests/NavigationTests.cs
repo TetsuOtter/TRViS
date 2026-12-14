@@ -178,12 +178,13 @@ public class NavigationTests : BaseUITest
 		string initialTitle = dtac.ReadTitleViaSeam();
 
 		startHome = _shell.NavigateToHome();
+		startHome.ClearLoaderForTesting();
 		// Demo data load + auto-open commits SelectedWork AND navigates to
 		// DTAC in one shot. Both side-effects happen *after* the dead
 		// presenter from the first visit would have missed them.
 		startHome.LoadSample();
 		startHome.WaitForElement(AutomationIds.StartHome.WorkGroupList);
-		dtac = startHome.AutoOpenForTesting();
+		dtac = startHome.SeedTrainSelectionWithNextTrain();
 		Assert.That(dtac.IsDisplayed(), Is.True,
 			"DTAC should be visible after AutoOpenForTesting.");
 

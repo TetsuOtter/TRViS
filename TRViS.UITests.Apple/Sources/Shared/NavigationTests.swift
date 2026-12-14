@@ -115,8 +115,8 @@ final class NavigationTests: BaseUITestCase {
         // but mirrors the C# fixture's intent explicitly).
         startHome.clearLoaderForTesting()
 
-        // First DTAC visit with no Work selected — primes the broken codepath
-        // by triggering Unloaded → Dispose on the way back.
+        // Open the first Work through Home, then leave the cached DTAC page.
+        // Empty DTAC navigation is no longer a visible product entry point.
         let dtac = shell.navigateToDTAC()
         XCTAssertTrue(dtac.isDisplayed(), "DTAC should be visible on the first visit.")
 
@@ -124,14 +124,15 @@ final class NavigationTests: BaseUITestCase {
 
         _ = shell.navigateToHome()
 
-        // Load demo data and auto-open → DTAC with the first Work committed.
+        // Re-load and commit a different Work to verify the cached header updates.
+        startHome.clearLoaderForTesting()
         startHome.loadSample()
         _ = startHome.waitForWorkGroupList(timeout: 30)
 
-        let dtac2 = startHome.autoOpenForTesting()
+        let dtac2 = startHome.seedTrainSelectionWithNextTrain()
         XCTAssertTrue(
             dtac2.isDisplayed(),
-            "DTAC should be visible after AutoOpenForTesting."
+            "DTAC should be visible after selecting the second Work."
         )
 
         // Title set goes through MainThread.BeginInvokeOnMainThread; give the

@@ -80,7 +80,7 @@ test('start and home use the MAUI Material Icons glyphs', async ({ page }) => {
   await expect(page.locator('.start-home-main-actions .scan .start-home-material')).toHaveText('\uf206');
   await expect(page.locator('.start-home-main-actions .file .start-home-material')).toHaveText('\ue873');
   await page.locator('.start-home-demo').click();
-  await expect(page.locator('.start-home-menu')).toHaveText('\ue241');
+  await expect(page.locator('.start-home-settings')).toHaveText('\ue8b8');
   await expect(page.locator('.start-home-flask')).toHaveText('\uea4b');
   await expect(page.locator('.start-home-flask')).toHaveCSS('font-family', /TRViS-Material/);
 });

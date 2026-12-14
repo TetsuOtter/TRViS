@@ -293,4 +293,11 @@ Server: {0}</value></data>
   <data name="LoadError_UnknownFormat" xml:space="preserve"><value>ファイルの読み込みに失敗しました。
 
 詳細: {0}</value></data>
+  <data name="TimetableMenu_WorkGroup" xml:space="preserve"><value>仕業グループ  Work Group</value></data>
+  <data name="TimetableMenu_Work" xml:space="preserve"><value>仕業  Work</value></data>
+  <data name="TimetableMenu_Search" xml:space="preserve"><value>列車番号・行先で検索</value></data>
+  <data name="TimetableMenu_NoResults" xml:space="preserve"><value>該当する列車はありません。</value></data>
+  <data name="TimetableMenu_GroupCount" xml:space="preserve"><value>{0} グループ</value></data>
+  <data name="TimetableMenu_TrainCount" xml:space="preserve"><value>列車  Train    {0}</value></data>
+  <data name="TimetableMenu_Title" xml:space="preserve"><value>列車選択</value></data>
 </root>

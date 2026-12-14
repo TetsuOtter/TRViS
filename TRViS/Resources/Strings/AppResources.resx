@@ -290,4 +290,11 @@ and that firewall exceptions are configured correctly for the current network.</
   <data name="LoadError_UnknownFormat" xml:space="preserve"><value>Failed to load the file.
 
 Details: {0}</value></data>
+  <data name="TimetableMenu_WorkGroup" xml:space="preserve"><value>Work Group</value></data>
+  <data name="TimetableMenu_Work" xml:space="preserve"><value>Work</value></data>
+  <data name="TimetableMenu_Search" xml:space="preserve"><value>Search train number or destination</value></data>
+  <data name="TimetableMenu_NoResults" xml:space="preserve"><value>No matching trains.</value></data>
+  <data name="TimetableMenu_GroupCount" xml:space="preserve"><value>{0} groups</value></data>
+  <data name="TimetableMenu_TrainCount" xml:space="preserve"><value>Train    {0}</value></data>
+  <data name="TimetableMenu_Title" xml:space="preserve"><value>Train selection</value></data>
 </root>

@@ -7,7 +7,7 @@ public static class AutomationIds
 {
 	public static class Shell
 	{
-		public const string VersionLabel = "Shell.VersionLabel";
+		public const string VersionLabel = "StartHome.VersionLabel";
 
 		public static class Flyout
 		{
