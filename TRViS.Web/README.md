@@ -113,7 +113,9 @@ npm run test:e2e
 npm run test:web-visual
 ```
 
-`test:web-visual` は、iOS版の `ScreenshotRegressionTests.swift` と同じ20画面を iPhone / iPad mini、ライト / ダーク、日本語 / 英語で撮影する160ケースの Web版専用画像回帰テストです。ケース一覧は `parity/cases.json` に保存しています。WebテストはiOSのソースや画像を読み込みません。比較先は `parity/web-baselines/` のWeb版画像です。RGBAのいずれかのチャンネル差が16を超えるピクセルを数え、差分0.1%未満を合格とします。全ケースの比較画像と結果はPlaywrightの `test-results/` に生成され、Gitには含めません。
+`test:web-visual` は、iOS版の `ScreenshotRegressionTests.swift` と共通20画面を iPhone / iPad mini、ライト / ダーク、日本語 / 英語で撮影する160ケースの Web版専用画像回帰テストです。ケース一覧は `parity/cases.json` に保存しています。Web専用画像回帰テストはiOSのソースや画像を読み込みません。比較先は `parity/web-baselines/` のWeb版画像です。RGBAのいずれかのチャンネル差が16を超えるピクセルを数え、差分0.1%未満を合格とします。全ケースの比較画像と結果はPlaywrightの `test-results/` に生成され、Gitには含めません。
+
+列車選択メニューは、MAUI標準Pickerとブラウザー標準selectの表示差があるため、プラットフォームごとに基準画像を管理します。Apple版の `timetable-menu.png` は上記の共通20画面に加えて撮影します。Web版は `tests/menu-visual.spec.ts` で同じ端末・テーマ・言語の8ケースを `test:e2e` 内で比較します。Webメニューの画像を更新する場合は `npm run test:e2e -- tests/menu-visual.spec.ts --update-snapshots` を実行し、差分を確認した後、更新オプションなしで再検証してください。
 
 Web版の基準画像を更新するときは `npm run test:web-visual` を実行し、生成された画像を確認した後、`npm run update:web-baselines` を実行してください。比較テストで失敗した場合も、160画面すべてを撮影できていれば更新できます。更新された `parity/web-baselines/` はGitで管理します。
 

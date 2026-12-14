@@ -7,7 +7,7 @@
 enum AutomationIds {
 
     enum Shell {
-        static let versionLabel = "Shell.VersionLabel"
+        static let versionLabel = "StartHome.VersionLabel"
 
         enum Flyout {
             static let startHome = "Shell.Flyout.StartHome"

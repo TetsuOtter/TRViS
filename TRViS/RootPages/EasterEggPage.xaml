@@ -7,6 +7,7 @@
 	xmlns:loc="clr-namespace:TRViS.Localization"
 	x:DataType="viewmodels:EasterEggPageViewModel"
 	x:Class="TRViS.RootPages.EasterEggPage"
+	Shell.FlyoutBehavior="Disabled"
 	Title="{loc:Translate Settings_Title}">
 	<ContentPage.Resources>
 		<ResourceDictionary>

@@ -9,7 +9,15 @@
 	BackgroundColor="{x:Static local:RootStyles.BackgroundColor}"
 	x:DataType="viewmodels:AppViewModel"
 	x:Class="TRViS.RootPages.StartHomePage"
+	Shell.FlyoutBehavior="Disabled"
 	Title="TRViS">
+	<ContentPage.ToolbarItems>
+		<ToolbarItem AutomationId="StartHome.SettingsButton" Text="{loc:Translate Shell_Settings}" Clicked="OnSettingsClicked">
+			<ToolbarItem.IconImageSource>
+				<FontImageSource FontFamily="MaterialIconsRegular" Glyph="&#xE8B8;" Size="24" />
+			</ToolbarItem.IconImageSource>
+		</ToolbarItem>
+	</ContentPage.ToolbarItems>
 	<ContentPage.Resources>
 		<ResourceDictionary>
 			<ResourceDictionary.MergedDictionaries>
@@ -33,7 +41,7 @@
 	       3) HomeGrid (rootpages:HomeGridView) — visible only in Home mode. Owns
 	          LoaderInfoCard, HomeBody, HomeButtonsRow. Fixed RowDefinitions
 	          injected by the page so they match BackgroundGrid's Home mode.
-	     FooterLinks lives directly under RootGrid (above the three layered grids in
+	     The footer container lives directly under RootGrid (above the three layered grids in
 	     z-order) and is pinned to the page bottom via VerticalOptions=End, so it
 	     receives taps regardless of which layer covers row 4 and doesn't shift
 	     during the Start↔Home row-height animation. -->
@@ -99,6 +107,7 @@
 		     buttons regardless of which body grid overlaps row 4, and (b) the
 		     footer position stays put during the Start↔Home row-height animation
 		     instead of riding up while Background's Row 0 is mid-animation. -->
+		<VerticalStackLayout HorizontalOptions="Center" VerticalOptions="End" Spacing="0" Padding="0,0,0,4">
 		<HorizontalStackLayout
 			x:Name="FooterLinks"
 			HorizontalOptions="Center"
@@ -120,6 +129,9 @@
 				Style="{StaticResource LinkButton}"
 				Clicked="OnThirdPartyLicensesClicked"/>
 		</HorizontalStackLayout>
+		<Label AutomationId="StartHome.VersionLabel" Text="{x:Static local:AppShell.AppVersionString}"
+			FontSize="11" HorizontalTextAlignment="Center" TextColor="{x:Static local:RootStyles.TableDetailColor}" />
+		</VerticalStackLayout>
 
 	</Grid>
 </ContentPage>

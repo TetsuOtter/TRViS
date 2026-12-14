@@ -69,7 +69,7 @@ for (const viewport of [{ width: 393, height: 852 }, { width: 852, height: 393 }
   const box = (await open.boundingBox())!; expect(box.y + box.height).toBeLessThan(viewport.height);
   await open.click(); await expect(page.locator('.title-bar h1')).toHaveText('ONLY');
   await page.getByRole('button', { name: 'メニュー', exact: true }).click(); await page.getByRole('link', { name: '設定', exact: true }).click();
-  await page.getByRole('link', { name: 'メニュー', exact: true }).click();
+  await page.getByRole('link', { name: '戻る', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Work Groupを変更', exact: true })).toContainText('OnlyGroup');
   await expect(page.getByRole('button', { name: 'Workを変更', exact: true })).toContainText('OnlyWork');
 });
