@@ -656,13 +656,29 @@ public class AppBar : Grid
 		}
 	}
 
+	bool _rightStackRelayoutScheduled;
+
 	void UpdateTimeLabelVisibility()
 	{
-		if (!_isTimeLabelEnabled)
-		{
-			TimeLabel.IsVisible = false;
+		bool isVisible = _isTimeLabelEnabled
+			&& (TIME_LABEL_VISIBLE_MIN_PARENT_WIDTH + _lastSafeAreaMargin.Right) < _lastWidth;
+		if (TimeLabel.IsVisible == isVisible)
 			return;
-		}
-		TimeLabel.IsVisible = (TIME_LABEL_VISIBLE_MIN_PARENT_WIDTH + _lastSafeAreaMargin.Right) < _lastWidth;
+
+		TimeLabel.IsVisible = isVisible;
+
+		// OnSizeAllocated (= arrange の最中) から呼ばれると、IsVisible 変更による
+		// 再計測要求がその arrange パスに飲み込まれ、RightStack が直前の
+		// TimeLabel 表示状態の幅のまま配置される (回転後にアイコンがタイトルに
+		// 重なる / 時計が画面外にはみ出す)。現在のレイアウトパスの後で
+		// 改めて再計測させる。
+		if (_rightStackRelayoutScheduled)
+			return;
+		_rightStackRelayoutScheduled = true;
+		Dispatcher.Dispatch(() =>
+		{
+			_rightStackRelayoutScheduled = false;
+			RightStack.InvalidateMeasure();
+		});
 	}
 }
