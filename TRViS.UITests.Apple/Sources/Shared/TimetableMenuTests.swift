@@ -1,5 +1,7 @@
 import XCTest
+#if os(iOS)
 import UIKit
+#endif
 
 final class TimetableMenuTests: BaseUITestCase {
     private func capture(_ name: String) {
@@ -14,11 +16,13 @@ final class TimetableMenuTests: BaseUITestCase {
         XCTAssertTrue(start.isDisplayed())
         start.acceptPrivacyPolicyIfNeeded()
         start.setLanguageJapaneseForTesting()
+        #if os(iOS)
         if UIDevice.current.userInterfaceIdiom == .phone {
             XCUIDevice.shared.orientation = .portrait
             expectation(for: NSPredicate { _, _ in self.app.frame.height > self.app.frame.width }, evaluatedWith: app)
             waitForExpectations(timeout: 10)
         }
+        #endif
         XCTAssertTrue(app.staticTexts["StartHome.VersionLabel"].exists)
         capture("MAUI-start-settings-version")
         let shell = AppShellPageObject(app: app, base: self)
@@ -32,6 +36,9 @@ final class TimetableMenuTests: BaseUITestCase {
         _ = shell.navigateToHome()
     }
 
+    // Device rotation and picker wheels are iOS-specific. Settings/version above
+    // also runs in the native macOS XCUITest bundle that drives Catalyst.
+    #if os(iOS)
     func testPhonePortraitMenuAndReturnHome() throws {
         guard UIDevice.current.userInterfaceIdiom == .phone else { throw XCTSkip("Phone layout") }
         let start = StartHomePageObject(app: app, base: self)
@@ -104,4 +111,5 @@ final class TimetableMenuTests: BaseUITestCase {
         app.toolbars.buttons.firstMatch.tap()
         XCTAssertEqual(work.value as? String, "逆順連結リスト")
     }
+    #endif
 }

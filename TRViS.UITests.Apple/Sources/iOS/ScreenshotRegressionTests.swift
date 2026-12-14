@@ -68,6 +68,12 @@ class ScreenshotRegressionTests: BaseUITestCase {
             ScreenshotBaselineHelper.baselineRoot.isEmpty,
             "Skipping ScreenshotRegressionTests: TRVIS_SCREENSHOT_BASELINE_DIR not set"
         )
+        // Match the first portrait capture regardless of the previous test's device orientation.
+        if ScreenshotBaselineHelper.deviceClass == "iphone" {
+            XCUIDevice.shared.orientation = .portrait
+            expectation(for: NSPredicate { _, _ in self.app.frame.height > self.app.frame.width }, evaluatedWith: app)
+            waitForExpectations(timeout: 10)
+        }
         let combos: [(theme: String, lang: String)] = [
             ("light", "ja"),
             ("light", "en"),
@@ -221,6 +227,13 @@ class ScreenshotRegressionTests: BaseUITestCase {
         // 7-9. DTAC (use HT seam so the horizontal-timetable button is present)
         let dtac = start.seedHorizontalTimetableAndOpenForTesting()
         dtac.switchToTimetableTab()
+        if ScreenshotBaselineHelper.deviceClass == "iphone" {
+            // DTAC forces a landscape window; also rotate the simulated device so
+            // viewers and subsequent Home captures keep the same landscape viewport.
+            XCUIDevice.shared.orientation = .landscapeLeft
+            expectation(for: NSPredicate { _, _ in self.app.frame.width > self.app.frame.height }, evaluatedWith: app)
+            waitForExpectations(timeout: 10)
+        }
         settleUntilVisuallyStable(maxWait: 15.0)
         // On iPhone the outer ScrollView can retain a 59 pt offset on the first
         // fixture. A stable framebuffer alone does not imply the page is at top.
@@ -348,6 +361,11 @@ class ScreenshotRegressionTests: BaseUITestCase {
         Thread.sleep(forTimeInterval: 2.0)
 
         // 11. Settings page (return Home, then use the settings gear)
+        if ScreenshotBaselineHelper.deviceClass == "iphone" {
+            XCUIDevice.shared.orientation = .portrait
+            expectation(for: NSPredicate { _, _ in self.app.frame.height > self.app.frame.width }, evaluatedWith: app)
+            waitForExpectations(timeout: 10)
+        }
         _ = shell.navigateToSettings()
         settle()
         capture(screen: "settings", theme: theme, lang: lang, failures: &failures)
@@ -378,6 +396,11 @@ class ScreenshotRegressionTests: BaseUITestCase {
         _ = start.waitForWorkGroupList(timeout: 30)
         let notifDtac = start.autoOpenForTesting()
         _ = notifDtac.switchToTimetableTab()
+        if ScreenshotBaselineHelper.deviceClass == "iphone" {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            expectation(for: NSPredicate { _, _ in self.app.frame.width > self.app.frame.height }, evaluatedWith: app)
+            waitForExpectations(timeout: 10)
+        }
         settleUntilVisuallyStable(maxWait: 15.0)
 
         let banner = NotificationBannerPageObject(app: app, base: self)

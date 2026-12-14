@@ -6,7 +6,9 @@
 	x:Class="TRViS.DTAC.PageParts.TimetableMenu"
 	BackgroundColor="{AppThemeBinding Light=#F9FAFB, Dark=#181D23}">
 	<ContentView.Resources>
+		<!-- This local style replaces the app Label style; retain its bundled font. -->
 		<Style TargetType="Label">
+			<Setter Property="FontFamily" Value="{DynamicResource DefaultFontFamily}"/>
 			<Setter Property="TextColor" Value="{AppThemeBinding Light=#20232A, Dark=#EEF1F5}"/>
 		</Style>
 		<Style TargetType="Border">
@@ -22,13 +24,13 @@
 				<Label Text="▤" FontSize="24" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
 			</Border>
 			<VerticalStackLayout Grid.Column="1" Spacing="3">
-				<Label x:Name="SourceLabel" FontSize="14" FontAttributes="Bold" MaxLines="1" LineBreakMode="MiddleTruncation"/>
+				<Label x:Name="SourceLabel" FontSize="14" FontAttributes="Bold" FontFamily="NotoSansJPBold" MaxLines="1" LineBreakMode="MiddleTruncation"/>
 				<Label x:Name="SummaryLabel" FontSize="11" TextColor="{AppThemeBinding Light=#687382, Dark=#A1AAB6}"/>
 			</VerticalStackLayout>
 		</Grid>
 		<Grid x:Name="BodyGrid" Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="16" ColumnSpacing="20">
 			<Grid x:Name="SelectionPane" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" VerticalOptions="Start">
-				<Label x:Name="GroupLabel" Grid.Row="0" Text="{loc:Translate TimetableMenu_WorkGroup}" FontSize="12" FontAttributes="Bold"/>
+				<Label x:Name="GroupLabel" Grid.Row="0" Text="{loc:Translate TimetableMenu_WorkGroup}" FontSize="12" FontAttributes="Bold" FontFamily="NotoSansJPBold"/>
 				<Picker
 					x:Name="GroupPicker"
 					Grid.Row="1"
@@ -38,7 +40,7 @@
 					Title="Work Group"
 					ItemDisplayBinding="{Binding Name}"
 					SelectedIndexChanged="GroupChanged"/>
-				<Label x:Name="WorkLabel" Grid.Row="2" Text="{loc:Translate TimetableMenu_Work}" FontSize="12" FontAttributes="Bold"/>
+				<Label x:Name="WorkLabel" Grid.Row="2" Text="{loc:Translate TimetableMenu_Work}" FontSize="12" FontAttributes="Bold" FontFamily="NotoSansJPBold"/>
 				<Picker
 					x:Name="WorkPicker"
 					Grid.Row="3"
@@ -50,7 +52,7 @@
 					SelectedIndexChanged="WorkChanged"/>
 			</Grid>
 			<Grid x:Name="TrainPane" Grid.Row="1" RowDefinitions="Auto,Auto,*" RowSpacing="8">
-				<Label x:Name="TrainCountLabel" FontSize="12" FontAttributes="Bold"/>
+				<Label x:Name="TrainCountLabel" FontSize="12" FontAttributes="Bold" FontFamily="NotoSansJPBold"/>
 				<Border Grid.Row="1">
 					<Entry
 						x:Name="SearchEntry"
@@ -88,7 +90,7 @@
 										</VisualState>
 									</VisualStateGroup>
 								</VisualStateManager.VisualStateGroups>
-								<Label Text="{Binding TrainNumber}" FontSize="15" FontAttributes="Bold"/>
+								<Label Text="{Binding TrainNumber}" FontSize="15" FontAttributes="Bold" FontFamily="NotoSansJPBold"/>
 								<Label Grid.Row="1" Text="{Binding RouteSummary}" FontSize="12" MaxLines="2" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light=#687382, Dark=#A1AAB6}"/>
 								<Label Grid.Column="1" Grid.RowSpan="2" Text="›" FontSize="22" VerticalTextAlignment="Center"/>
 							</Grid>
