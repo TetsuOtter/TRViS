@@ -321,17 +321,47 @@ public partial class AppShell : Shell
 	/// </summary>
 	public void NotifyWindowGeometryMayHaveChanged()
 	{
-		if (Window?.Width is > 0)
-		{
-			bool phone = DeviceInfo.Idiom == DeviceIdiom.Phone;
-			FlyoutWidth = phone
-				? Math.Min(Window.Width - 24, Window.Width > Window.Height ? 620 : 380)
-				: 340;
-		}
+		ScheduleFlyoutWidthUpdate();
 #if IOS
 		logger.Info("NotifyWindowGeometryMayHaveChanged (Window.SizeChanged)");
 		UpdateSafeAreaMargin();
 #endif
+	}
+
+	bool _flyoutWidthUpdateScheduled;
+
+	/// <summary>
+	/// Window サイズに合わせて <see cref="Shell.FlyoutWidth"/> を更新する。
+	/// FlyoutWidth は Shell の appearance プロパティで、変更すると Shell 全体の
+	/// appearance 更新と UIKit の再レイアウトが同期的に走る。Window.SizeChanged は
+	/// iOS では UIWindow の frame KVO から、画面回転アニメーションの最中に同期で
+	/// 呼ばれるため、そこで直接書き換えると回転中の入れ子レイアウトでメインスレッドが
+	/// 戻らなくなり、ウォッチドッグ (0x8BADF00D) で強制終了される
+	/// (iPhone で時刻表タブを開き横向き固定に回転したときに発生)。
+	/// そのため回転処理が終わった後に Dispatcher で遅延させ、値が変わる時だけ反映する。
+	/// </summary>
+	void ScheduleFlyoutWidthUpdate()
+	{
+		if (_flyoutWidthUpdateScheduled)
+			return;
+
+		_flyoutWidthUpdateScheduled = true;
+		Dispatcher.Dispatch(() =>
+		{
+			_flyoutWidthUpdateScheduled = false;
+			if (Window is not { Width: > 0 } window)
+				return;
+
+			bool phone = DeviceInfo.Idiom == DeviceIdiom.Phone;
+			double width = phone
+				? Math.Min(window.Width - 24, window.Width > window.Height ? 620 : 380)
+				: 340;
+			if (FlyoutWidth == width)
+				return;
+
+			logger.Info("FlyoutWidth: {0} -> {1}", FlyoutWidth, width);
+			FlyoutWidth = width;
+		});
 	}
 
 #if IOS

@@ -111,5 +111,39 @@ final class TimetableMenuTests: BaseUITestCase {
         app.toolbars.buttons.firstMatch.tap()
         XCTAssertEqual(work.value as? String, "逆順連結リスト")
     }
+
+    /// Regression: on iPhone the 時刻表 tab requests landscape via
+    /// requestGeometryUpdate while the device is still held in portrait. The
+    /// app used to rewrite Shell.FlyoutWidth synchronously from the window-frame
+    /// KVO inside the rotation animation, which wedged the main thread (layout
+    /// never followed the rotation, then a 0x8BADF00D watchdog kill).
+    func testPhoneTimetableTabForcedLandscapeKeepsAppResponsive() throws {
+        guard UIDevice.current.userInterfaceIdiom == .phone else { throw XCTSkip("Phone-only forced orientation") }
+        let start = StartHomePageObject(app: app, base: self)
+        XCTAssertTrue(start.isDisplayed())
+        start.acceptPrivacyPolicyIfNeeded()
+        XCUIDevice.shared.orientation = .portrait
+        expectation(for: NSPredicate { _, _ in self.app.frame.height > self.app.frame.width }, evaluatedWith: app)
+        waitForExpectations(timeout: 10)
+        start.loadSample()
+        _ = start.waitForWorkGroupList()
+        let dtac = start.autoOpenForTesting()
+        XCTAssertTrue(dtac.isDisplayed())
+
+        _ = dtac.switchToTimetableTab()
+        let landscape = NSPredicate { _, _ in self.app.frame.width > self.app.frame.height }
+        expectation(for: landscape, evaluatedWith: app)
+        waitForExpectations(timeout: 15)
+
+        // The main thread must still service input after the forced rotation:
+        // open the timetable menu and dismiss it again.
+        app.descendants(matching: .any)[AutomationIds.DTAC.menuButton].firstMatch.tap()
+        let close = app.buttons["Shell.Timetable.Close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 10), "Timetable menu should open after forced landscape rotation.")
+        capture("MAUI-timetable-forced-landscape-menu")
+        close.tap()
+        XCTAssertTrue(dtac.timetableScrollView() != nil, "Timetable should still be displayed after closing the menu.")
+        XCTAssertEqual(app.state, .runningForeground, "App must not be killed by the watchdog.")
+    }
     #endif
 }
