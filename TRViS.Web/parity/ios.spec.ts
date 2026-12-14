@@ -83,7 +83,9 @@ test('Visual Regression matrix has 160 baselines', () => {
   if (!webVisual) {
     const swiftSource = fs.readFileSync(path.join(root, 'TRViS.UITests.Apple/Sources/iOS/ScreenshotRegressionTests.swift'), 'utf8');
     const iosScreens = [...new Set([...swiftSource.matchAll(/capture\(screen: "([^"]+)"/g)].map(match => match[1]))].sort();
-    expect(screens, 'Keep the Web cases in sync with ScreenshotRegressionTests.swift').toEqual(iosScreens);
+    // Native selection uses platform Picker/ImageButton controls. Its dedicated
+    // baseline is checked by XCUITest; the Web menu has its own Playwright snapshots.
+    expect([...screens, 'timetable-menu'].sort(), 'Account for every native screenshot case').toEqual(iosScreens);
   }
   const missing: string[] = [];
   for (const device of devices) for (const theme of themes) for (const lang of languages) for (const screen of screens) {

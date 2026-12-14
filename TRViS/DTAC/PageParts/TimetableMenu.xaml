@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentView
+	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+	xmlns:loc="clr-namespace:TRViS.Localization"
+	x:Class="TRViS.DTAC.PageParts.TimetableMenu"
+	BackgroundColor="{AppThemeBinding Light=#F9FAFB, Dark=#181D23}">
+	<ContentView.Resources>
+		<!-- This local style replaces the app Label style; retain its bundled font. -->
+		<Style TargetType="Label">
+			<Setter Property="FontFamily" Value="{DynamicResource DefaultFontFamily}"/>
+			<Setter Property="TextColor" Value="{AppThemeBinding Light=#20232A, Dark=#EEF1F5}"/>
+		</Style>
+		<Style TargetType="Border">
+			<Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#1D2229}"/>
+			<Setter Property="Stroke" Value="{AppThemeBinding Light=#DCE0E7, Dark=#343C45}"/>
+			<Setter Property="StrokeShape" Value="RoundRectangle 9"/>
+			<Setter Property="Padding" Value="10,0"/>
+		</Style>
+	</ContentView.Resources>
+	<Grid x:Name="MenuGrid" Padding="16" RowDefinitions="Auto,*" RowSpacing="16">
+		<Grid x:Name="SourceCard" ColumnDefinitions="36,*" ColumnSpacing="10" Margin="0,0,0,8">
+			<Border Padding="0" BackgroundColor="{AppThemeBinding Light=#E8EEE9, Dark=#26392F}">
+				<Label Text="▤" FontSize="24" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
+			</Border>
+			<VerticalStackLayout Grid.Column="1" Spacing="3">
+				<Label x:Name="SourceLabel" FontSize="14" FontAttributes="Bold" FontFamily="NotoSansJPBold" MaxLines="1" LineBreakMode="MiddleTruncation"/>
+				<Label x:Name="SummaryLabel" FontSize="11" TextColor="{AppThemeBinding Light=#687382, Dark=#A1AAB6}"/>
+			</VerticalStackLayout>
+		</Grid>
+		<Grid x:Name="BodyGrid" Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="16" ColumnSpacing="20">
+			<Grid x:Name="SelectionPane" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" VerticalOptions="Start">
+				<Label x:Name="GroupLabel" Grid.Row="0" Text="{loc:Translate TimetableMenu_WorkGroup}" FontSize="12" FontAttributes="Bold" FontFamily="NotoSansJPBold"/>
+				<Picker
+					x:Name="GroupPicker"
+					Grid.Row="1"
+					MinimumHeightRequest="44"
+					SemanticProperties.Description="{loc:Translate TimetableMenu_WorkGroup}"
+					AutomationId="Shell.Timetable.WorkGroup"
+					Title="Work Group"
+					ItemDisplayBinding="{Binding Name}"
+					SelectedIndexChanged="GroupChanged"/>
+				<Label x:Name="WorkLabel" Grid.Row="2" Text="{loc:Translate TimetableMenu_Work}" FontSize="12" FontAttributes="Bold" FontFamily="NotoSansJPBold"/>
+				<Picker
+					x:Name="WorkPicker"
+					Grid.Row="3"
+					MinimumHeightRequest="44"
+					SemanticProperties.Description="{loc:Translate TimetableMenu_Work}"
+					AutomationId="Shell.Timetable.Work"
+					Title="Work"
+					ItemDisplayBinding="{Binding Name}"
+					SelectedIndexChanged="WorkChanged"/>
+			</Grid>
+			<Grid x:Name="TrainPane" Grid.Row="1" RowDefinitions="Auto,Auto,*" RowSpacing="8">
+				<Label x:Name="TrainCountLabel" FontSize="12" FontAttributes="Bold" FontFamily="NotoSansJPBold"/>
+				<Border Grid.Row="1">
+					<Entry
+						x:Name="SearchEntry"
+						AutomationId="Shell.Timetable.Search"
+						Placeholder="{loc:Translate TimetableMenu_Search}"
+						MinimumHeightRequest="44"
+						ReturnType="Search"
+						Completed="SearchCompleted"
+						IsSpellCheckEnabled="False"
+						IsTextPredictionEnabled="False"
+						PlaceholderColor="{AppThemeBinding Light=#687382, Dark=#A1AAB6}"
+						FontSize="13"
+						ClearButtonVisibility="WhileEditing"
+						TextChanged="SearchChanged"
+						TextColor="{AppThemeBinding Light=#20232A, Dark=#EEF1F5}"/>
+				</Border>
+				<CollectionView Grid.Row="2" x:Name="Trains" AutomationId="Shell.Timetable.Trains" SelectionMode="Single" SelectionChanged="TrainChanged">
+					<CollectionView.EmptyView>
+						<Label Text="{loc:Translate TimetableMenu_NoResults}" Padding="8" FontSize="13"/>
+					</CollectionView.EmptyView>
+					<CollectionView.ItemTemplate>
+						<DataTemplate>
+							<Grid Padding="10" Margin="0,2" ColumnDefinitions="*,20" RowDefinitions="Auto,Auto" RowSpacing="3">
+								<VisualStateManager.VisualStateGroups>
+									<VisualStateGroup Name="CommonStates">
+										<VisualState Name="Normal">
+											<VisualState.Setters>
+												<Setter Property="BackgroundColor" Value="Transparent"/>
+											</VisualState.Setters>
+										</VisualState>
+										<VisualState Name="Selected">
+											<VisualState.Setters>
+												<Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E8EEE9, Dark=#26392F}"/>
+											</VisualState.Setters>
+										</VisualState>
+									</VisualStateGroup>
+								</VisualStateManager.VisualStateGroups>
+								<Label Text="{Binding TrainNumber}" FontSize="15" FontAttributes="Bold" FontFamily="NotoSansJPBold"/>
+								<Label Grid.Row="1" Text="{Binding RouteSummary}" FontSize="12" MaxLines="2" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light=#687382, Dark=#A1AAB6}"/>
+								<Label Grid.Column="1" Grid.RowSpan="2" Text="›" FontSize="22" VerticalTextAlignment="Center"/>
+							</Grid>
+						</DataTemplate>
+					</CollectionView.ItemTemplate>
+				</CollectionView>
+			</Grid>
+		</Grid>
+	</Grid>
+</ContentView>
