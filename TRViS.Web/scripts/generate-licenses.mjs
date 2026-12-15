@@ -40,8 +40,13 @@ const versionCounts = new Map();
 for (const { name } of packages.values()) versionCounts.set(name, (versionCounts.get(name) ?? 0) + 1);
 for (const { name, directory } of [...packages.values()].sort((a, b) => a.name.localeCompare(b.name))) {
   const metadata = JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8'));
-  let licenseFile = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'LICENSE-MIT.txt', 'COPYING', 'COPYING.md']
-    .map(file => path.join(directory, file)).find(file => fs.existsSync(file));
+  // Match case-insensitively: some packages (e.g. ansi-regex) ship a lowercase
+  // `license`, which fs.existsSync('LICENSE') only finds on case-insensitive
+  // filesystems such as macOS, not on the Linux CI runner.
+  const filesByLowerName = new Map(fs.readdirSync(directory).map(file => [file.toLowerCase(), file]));
+  let licenseFile = ['license', 'license.md', 'license.txt', 'license-mit.txt', 'copying', 'copying.md']
+    .map(file => filesByLowerName.get(file)).filter(Boolean)
+    .map(file => path.join(directory, file))[0];
   // Firebase's npm packages carry Apache notices in their JS source rather than
   // a standalone LICENSE. Include the full Apache text distributed with the app.
   if (!licenseFile && (name === 'firebase' || name.startsWith('@firebase/')) && metadata.license === 'Apache-2.0') {
