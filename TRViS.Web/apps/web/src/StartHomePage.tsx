@@ -8,6 +8,7 @@ import { ThirdPartyLicensesDialog } from './ThirdPartyLicensesDialog';
 import { PrivacyPolicyDialog } from './PrivacyPolicyDialog';
 import { materialIcons } from './materialIcons';
 import { appHref, navigateApp } from './routes';
+import { version } from '../package.json';
 import './start-home.css';
 import { hasPrivacyConsent, savePrivacyConsent } from './privacyConsent';
 
@@ -21,7 +22,6 @@ export function StartHomePage({ onPrivacyAccepted }: { onPrivacyAccepted?: () =>
   const [selectedWorkId, setSelectedWorkId] = useState('');
   const [privacyAccepted, setPrivacyAccepted] = useState(hasPrivacyConsent);
   const [sourceName, setSourceName] = useState('');
-  const [menuOpen, setMenuOpen] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [serverIcon, setServerIcon] = useState<string | null>(null);
@@ -86,8 +86,7 @@ export function StartHomePage({ onPrivacyAccepted }: { onPrivacyAccepted?: () =>
   const selectedGroup = groups.find(group => group.Id === selectedGroupId);
 
   return <div className={`start-home ${mode}`}>
-    <header className="start-home-bar">{privacyAccepted && <button type="button" className="start-home-menu start-home-material" aria-label={english ? 'Menu' : 'メニュー'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{materialIcons.shellMenu}</button>}TRViS</header>
-    {privacyAccepted && menuOpen && <nav className="start-home-navigation"><a href={appHref('/settings')} onClick={event => { event.preventDefault(); navigateApp('/settings'); }}>{english ? 'Settings' : '設定'}</a>{groups.length > 0 && <><a href={appHref('/')} onClick={event => { event.preventDefault(); navigateApp('/'); }}>{english ? 'Timetable' : '時刻表'}</a><button type="button" onClick={() => { clearTimetableSource(); setGroups([]); setMode('start'); setMenuOpen(false); }}>{english ? 'Close timetable' : '時刻表を閉じる'}</button></>}</nav>}
+    <header className="start-home-bar">TRViS<a className="start-home-settings start-home-material" href={appHref('/settings')} aria-label={english ? 'Settings' : '設定'} onClick={event => { event.preventDefault(); navigateApp('/settings'); }}>{materialIcons.settings}</a></header>
     <section className="start-home-hero" aria-label="TRViS">
       <img src={`${import.meta.env.BASE_URL}appiconfg.png`} alt="" />
       <strong>TRViS</strong>
@@ -111,8 +110,9 @@ export function StartHomePage({ onPrivacyAccepted }: { onPrivacyAccepted?: () =>
       }}>{english ? 'Open' : '開く'}</button></div></div>
     </div>}
     <footer className="start-home-links">
-      <button type="button" onClick={() => setModal('privacy')}>{words.privacy}</button><span>·</span>
-      <button type="button" onClick={() => setModal('licenses')}>{words.licenses}</button>
+      <div className="start-home-link-row"><button type="button" onClick={() => setModal('privacy')}>{words.privacy}</button><span>·</span>
+      <button type="button" onClick={() => setModal('licenses')}>{words.licenses}</button></div>
+      <small className="start-home-version">Version: {version}-1</small>
     </footer>
     <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={async event => {
       const file = event.target.files?.[0];

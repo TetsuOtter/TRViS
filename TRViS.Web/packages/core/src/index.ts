@@ -205,6 +205,17 @@ export function driveTime(row: TimetableRow): string {
   return seconds == null ? String(minutes ?? 0) : `${minutes ?? 0}:${String(seconds).padStart(2, '0')}`;
 }
 
+/** Endpoints of the service, ignoring information rows and omitting seconds. */
+export function trainRouteSummary(train: Train): string {
+  const rows = train.TimetableRows.filter(row => !row.IsInfoRow);
+  const first = rows[0], last = rows.at(-1);
+  const time = (value?: string) => {
+    const match = value?.trim().match(/^(\d{1,2}):(\d{1,2})(?::|$)/);
+    return match ? `${match[1].padStart(2, '0')}:${match[2].padStart(2, '0')}` : '--:--';
+  };
+  return `${plainText(first?.StationName) || '—'}(${time(first?.Departure || first?.Arrive)}) ~ ${plainText(last?.StationName) || '—'}(${time(last?.Arrive || last?.Departure)})`;
+}
+
 /** Render text from the source safely, including MAUI-style rich text markup. */
 export function plainText(value?: string): string {
   return (value ?? '')

@@ -489,7 +489,13 @@ class StartHomePageObject {
             dialog.openNewConnectionForm()
         }
         dialog.typeUrl(deeplink)
-        dialog.connectButton.tap()
+        // Submit through the URL keyboard's Go action. The keyboard can cover
+        // the form button on iPad; wait for dismissal before touching Home.
+        let field = dialog.urlInput
+        field.typeText("\n")
+        let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: field)
+        XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 10), .completed,
+                       "Connect dialog should dismiss after notification injection")
     }
 
     // MARK: — Server-icon inject seam (ScreenshotRegressionTests)

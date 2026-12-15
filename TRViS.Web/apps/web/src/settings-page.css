@@ -12,4 +12,10 @@
 
 .withdraw-privacy-consent{display:block;margin-top:12px;max-width:100%;padding:8px;border:1px solid #888;border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
 
-.settings-header a{border-radius:0;background:transparent;box-shadow:none}
+.settings-header a{width:44px;border-radius:50%;background:#bfd9ac;color:#002800;font-size:32px;box-shadow:none}
+:root[data-theme=dark] .settings-header a{background:#385a23;color:#e4ffc8}
+@media(min-width:601px){
+ .settings-card{min-height:84px;margin:16px 0}
+ .settings-rgb{height:144px;margin-top:8px}
+}
+:root[data-theme=dark] .settings-card select{border-color:#222}

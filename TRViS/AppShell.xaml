@@ -3,11 +3,10 @@
 	x:Class="TRViS.AppShell"
 	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-	xmlns:local="clr-namespace:TRViS"
-	xmlns:utils="clr-namespace:TRViS.Utils"
 	xmlns:loc="clr-namespace:TRViS.Localization"
 	xmlns:pages="clr-namespace:TRViS.RootPages"
 	xmlns:dtac="clr-namespace:TRViS.DTAC"
+	xmlns:parts="clr-namespace:TRViS.DTAC.PageParts"
 	FlyoutBackgroundColor="{AppThemeBinding Light=#EEE, Dark=#111}">
 	<Shell.FlyoutIcon>
 		<FontImageSource
@@ -17,33 +16,36 @@
 			Size="36"/>
 	</Shell.FlyoutIcon>
 
-	<Shell.FlyoutHeader>
-		<!-- Height nudged up on iPadOS 26 while the window is tiled/floating, so the
-		     "Home" item doesn't sit under the macOS-style window controls. -->
-		<BoxView
-			x:Name="FlyoutTopSpacer"
-			Color="Transparent"
-			HeightRequest="0"/>
-	</Shell.FlyoutHeader>
-
-	<Shell.FlyoutFooter>
-		<VerticalStackLayout
-			Margin="4">
-			<Border
-				BackgroundColor="{AppThemeBinding Default=White, Dark=Black}"
-				Stroke="{AppThemeBinding Default=#333, Dark=#CCC}"
-				HorizontalOptions="Center"
-				Margin="8"
-				Padding="8">
-				<Label
-					AutomationId="Shell.VersionLabel"
-					Text="{x:Static local:AppShell.AppVersionString}"/>
-			</Border>
-		</VerticalStackLayout>
-	</Shell.FlyoutFooter>
+	<Shell.FlyoutContent>
+		<Grid RowDefinitions="Auto,Auto,*" BackgroundColor="{AppThemeBinding Light=#F9FAFB, Dark=#181D23}">
+			<BoxView x:Name="FlyoutTopSpacer" Color="Transparent" HeightRequest="0" />
+			<Grid Grid.Row="1" ColumnDefinitions="44,*,44" Padding="12,8" ColumnSpacing="8">
+				<ImageButton AutomationId="Shell.Timetable.Home" WidthRequest="44" HeightRequest="44"
+					Padding="10" Aspect="AspectFit" BackgroundColor="Transparent" VerticalOptions="Center"
+					SemanticProperties.Description="{loc:Translate Shell_Home}" Clicked="OnTimetableHomeClicked">
+					<ImageButton.Source>
+						<FontImageSource FontFamily="MaterialIconsRegular" Glyph="&#xE88A;" Size="24"
+							Color="{AppThemeBinding Light=#20232A, Dark=#EEF1F5}" />
+					</ImageButton.Source>
+				</ImageButton>
+				<Label Grid.Column="1" Text="{loc:Translate TimetableMenu_Title}" FontSize="17" FontAttributes="Bold"
+					VerticalTextAlignment="Center" TextColor="{AppThemeBinding Light=#20232A, Dark=#EEF1F5}" />
+				<ImageButton Grid.Column="2" AutomationId="Shell.Timetable.Close" WidthRequest="44" HeightRequest="44"
+					Padding="10" Aspect="AspectFit" BackgroundColor="Transparent" VerticalOptions="Center"
+					SemanticProperties.Description="{loc:Translate Common_Close}" Clicked="OnTimetableCloseClicked">
+					<ImageButton.Source>
+						<FontImageSource FontFamily="MaterialIconsRegular" Glyph="&#xE5CD;" Size="24"
+							Color="{AppThemeBinding Light=#687382, Dark=#A1AAB6}" />
+					</ImageButton.Source>
+				</ImageButton>
+			</Grid>
+			<parts:TimetableMenu Grid.Row="2" x:Name="TimetableMenuPanel" />
+		</Grid>
+	</Shell.FlyoutContent>
 
 	<FlyoutItem
 		x:Name="FlyoutStartHome"
+		Shell.FlyoutItemIsVisible="False"
 		AutomationId="Shell.Flyout.StartHome"
 		Title="Home"
 		Route="{x:Static pages:StartHomePage.NameOfThisClass}">
@@ -51,21 +53,10 @@
 	</FlyoutItem>
 	<FlyoutItem
 		x:Name="FlyoutDTAC"
+		Shell.FlyoutItemIsVisible="False"
 		AutomationId="Shell.Flyout.DTAC"
 		Title="D-TAC"
 		Route="{x:Static dtac:ViewHost.NameOfThisClass}">
 		<ShellContent ContentTemplate="{DataTemplate dtac:ViewHost}"/>
 	</FlyoutItem>
-	<FlyoutItem
-		x:Name="FlyoutSettings"
-		AutomationId="Shell.Flyout.Settings"
-		Title="Settings">
-		<ShellContent ContentTemplate="{DataTemplate pages:EasterEggPage}"/>
-	</FlyoutItem>
-
-	<MenuItem
-		x:Name="MenuPrivacyPolicyOnline"
-		Text="Privacy Policy (online)"
-		Command="{x:Static utils:Util.OpenUrlCommand}"
-		CommandParameter="https://github.com/TetsuOtter/TRViS/blob/main/docs/md/PrivacyPolicy.md"/>
 </Shell>

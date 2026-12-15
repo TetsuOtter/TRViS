@@ -126,6 +126,10 @@ test('notification banner does not push the operation button over the GPS contro
   const gps = (await page.locator('.native-operation-switch').boundingBox())!;
   expect(start.x + start.width).toBeLessThan(gps.x);
   await expect(page.locator('.native-start')).toHaveCSS('margin-left', '0px');
+  const clock = (await page.locator('.phone-clock').boundingBox())!;
+  const actions = (await page.locator('.header-actions').boundingBox())!;
+  expect(clock.x + clock.width).toBeLessThanOrEqual(852);
+  expect(actions.x + actions.width).toBeLessThanOrEqual(clock.x);
 });
 
 test('opening an attachment preserves edited markers when returning to the timetable', async ({ page }) => {

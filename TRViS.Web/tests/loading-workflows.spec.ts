@@ -7,18 +7,17 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { localStorage.setItem('trvis-privacy-accepted', 'yes'); localStorage.setItem('trvis-privacy-version', '2026-12-crashlytics-v1'); });
 });
 
-test('empty means empty; menu is always visible after consent and has no glass circle', async ({ page }) => {
+test('empty means empty; settings gear and version are visible on Start', async ({ page }) => {
   let samples = 0; page.on('request', request => { if (request.url().endsWith('/sample_data.json')) samples++; });
   await page.goto('/');
   await expect(page.locator('.empty-state')).toContainText('時刻表が開かれていません');
   await expect(page.locator('.trvis-timetable')).toHaveCount(0);
   await page.goto('/start');
-  const menu = page.getByRole('button', { name: 'メニュー', exact: true });
-  await expect(menu).toBeVisible();
-  await expect(menu).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect(menu).toHaveCSS('border-radius', '0px');
+  const settings = page.getByRole('link', { name: '設定', exact: true });
+  await expect(settings).toBeVisible();
+  await expect(page.locator('.start-home-version')).toContainText('Version:');
   await expect(page.locator('.start-home-group-list button')).toHaveCount(0);
-  await menu.click(); await expect(page.getByRole('link', { name: '設定', exact: true })).toBeVisible();
+  await settings.click(); await expect(page.locator('.settings-page')).toBeVisible();
   expect(samples).toBe(0);
 });
 
@@ -32,10 +31,9 @@ test('file button opens the browser picker directly and selected data survives S
   await expect(page.locator('.title-bar h1')).toHaveText('700A');
   await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   await page.getByRole('link', { name: '設定', exact: true }).click();
-  await page.getByRole('link', { name: 'メニュー', exact: true }).click();
+  await page.getByRole('link', { name: '戻る', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Work Groupを変更', exact: true })).toContainText('実データのグループ');
-  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
-  await page.getByRole('button', { name: '時刻表を閉じる', exact: true }).click();
+  await page.getByRole('button', { name: '閉じる', exact: true }).click();
   await page.goto('/'); await expect(page.locator('.empty-state')).toContainText('時刻表が開かれていません');
 });
 
@@ -56,8 +54,8 @@ test('HTTP server uses HEAD then GET and opens the fetched timetable, not sample
   await expect(page.locator('.title-bar h1')).toHaveText('700A');
   expect(methods).toEqual(['HEAD', 'GET']);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('trvis-server-history') || '[]'))).toEqual(['http://127.0.0.1:5173/actual-timetable.json']);
-  await page.goto('/start'); await page.getByRole('button', { name: 'メニュー', exact: true }).click();
-  await page.getByRole('button', { name: '時刻表を閉じる', exact: true }).click();
+  await page.goto('/start');
+  await page.getByRole('button', { name: '閉じる', exact: true }).click();
   await page.locator('.start-home-main-actions .server').click();
   await expect(page.locator('.server-history-list')).toContainText('127.0.0.1:5173');
 });
