@@ -32,3 +32,23 @@ export async function seedTimetable(page: Page, resetEachNavigation = false) {
     }
   }, { data, resetEachNavigation });
 }
+
+/** Hand a custom timetable to the viewer the way Home does (session hand-off), then reload in place. */
+export async function loadJson(page: Page, file: { name: string; mimeType?: string; buffer: Buffer }) {
+  await page.evaluate(([name, text]) => {
+    sessionStorage.setItem('trvis-upload', text);
+    sessionStorage.setItem('trvis-upload-name', name);
+  }, [file.name, file.buffer.toString('utf8')]);
+  await page.reload();
+}
+
+/** Connect to a sync server the way Home does: hand the endpoint over via the session, then reload in place. */
+export async function connectServer(page: Page, endpoint: string) {
+  await page.evaluate(url => sessionStorage.setItem('trvis-server-url', url), endpoint);
+  await page.reload();
+}
+
+/** Client-side navigation (no reload), for flows that no longer have an in-app link. */
+export async function spaNavigate(page: Page, route: string) {
+  await page.evaluate(route => { history.pushState(null, '', route); window.dispatchEvent(new PopStateEvent('popstate')); }, route);
+}

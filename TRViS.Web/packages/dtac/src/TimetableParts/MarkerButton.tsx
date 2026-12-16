@@ -1,3 +1,4 @@
+import { Icon } from '../Icon';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
 export function safeColor(value?: string): string | undefined {
@@ -46,5 +47,5 @@ export function MarkerButton({ text, color, onClick, disabled = true }: { text: 
 
 export function HeaderMarkerButton() {
   const marker = useMarkers();
-  return <button type="button" className="native-header-marker" aria-label="マーカー" aria-pressed={marker.active} onClick={marker.toggle}><span>ﾏｰｶｰ</span><span className="trvis-material-icon">&#xe9a2;</span></button>;
+  return <button type="button" className="native-header-marker" aria-label="マーカー" aria-pressed={marker.active} onClick={marker.toggle}><span>ﾏｰｶｰ</span><span className="trvis-material-icon"><Icon name="marker" /></span></button>;
 }

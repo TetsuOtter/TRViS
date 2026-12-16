@@ -65,7 +65,7 @@ test('unavailable telemetry cannot prevent timetable use', async ({ page, contex
     localStorage.setItem('trvis-privacy-version', '2026-12-crashlytics-v1');
   });
   await page.goto('/');
-  await expect(page.locator('.empty-state')).toContainText('時刻表が開かれていません');
+  await expect(page.locator('.start-home-main-actions')).toBeVisible();
   await expect(page.locator('iframe')).toHaveCount(0);
 });
 

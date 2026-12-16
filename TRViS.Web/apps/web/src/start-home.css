@@ -20,7 +20,7 @@
 :root[data-theme="light"] .start-home-main-actions button,:root[data-theme="light"] .start-home-demo{background:var(--home-button);color:#fff}
 .start-home-main-actions button{height:84px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px;white-space:nowrap}
 .start-home-main-actions button.scan{flex-direction:column;gap:1px;font-size:14px}
-.start-home-material{font-family:TRViS-Material,sans-serif;font-size:27px;line-height:1}
+.start-home-material{font-size:27px;line-height:1}
 .start-home-demo{min-width:180px;height:44px;padding:0 20px;font-size:14px}
 .start-home-links{position:absolute;left:0;right:0;bottom:23px;display:flex;justify-content:center;align-items:center;gap:12px;color:inherit}
 .start-home-links button{border:0;background:transparent;color:inherit;font-size:14px;padding:0}
@@ -97,6 +97,10 @@
 
 /* The iOS two-step picker collapses each selected list into a Change chip. */
 .start-home.home .start-home-loaded{display:flex;flex-direction:column}
+/* Keep the footer links (absolute) clear of the buttons on every viewport. */
+.start-home.home .start-home-loaded{bottom:102px}
+@media(orientation:portrait) and (max-height:640px){.start-home{min-height:640px}}
+@media(orientation:landscape) and (max-height:380px){.start-home{min-height:380px}}
 .start-home-source{flex:none;min-height:54px}
 .start-home.home .start-home-groups{height:auto;flex:1;min-height:0}
 .start-home.home .start-home-groups.picked{flex:none}

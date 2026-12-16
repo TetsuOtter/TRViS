@@ -1,4 +1,4 @@
-import { test, expect, seedTimetable } from './test-fixtures';
+import { test, expect, seedTimetable, loadJson } from './test-fixtures';
 import fs from 'node:fs';
 test.beforeEach(async ({ page }) => {
   await seedTimetable(page);
@@ -38,7 +38,7 @@ for (const theme of ['light', 'dark']) test(`location marker and marker-mode but
 test('Hako recalculates columns and falls back to a list when blank station columns cannot fit', async ({ page }) => {
   const data = JSON.parse(fs.readFileSync('apps/web/public/sample_data.json', 'utf8'));
   const group = data.find((group: { Id: string }) => group.Id === 'hako-diagram-test');
-  await page.goto('/'); await page.locator('input[type=file]').setInputFiles({ name: 'diagram.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([group])) });
+  await page.goto('/'); await loadJson(page, { name: 'diagram.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([group])) });
   const selectWork = async (id: string) => {
     await page.getByRole('button', { name: 'メニュー', exact: true }).click(); await page.locator('#work-select').selectOption(id); await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   };

@@ -23,7 +23,6 @@
 @font-face{font-family:TRViS-iOS-Hiragino;src:local('Hiragino Sans W6');font-style:normal;font-weight:700}
 @font-face{font-family:TRViS-Noto-JP;src:url('./NotoSansJP-Regular.ttf') format('truetype');font-weight:400}
 @font-face{font-family:TRViS-Noto-JP;src:url('./NotoSansJP-Bold.ttf') format('truetype');font-weight:700}
-@font-face{font-family:TRViS-Material;src:url('./MaterialIcons-Regular.ttf') format('truetype')}
 .trvis-affect-date{font-family:TRViS-iOS-Hiragino,'Hiragino Sans',sans-serif;font-size:20px;font-weight:400;line-height:1.2}
 .trvis-rich-color{color:var(--rich-light,inherit)}
 .trvis-rich-segment{font-synthesis:weight style}
@@ -35,7 +34,7 @@
 .trvis-with-remarks.hako-notes .remarks-heading,.trvis-hako.remarks-open .trvis-with-remarks.hako-notes .remarks-heading{display:block;height:auto;align-items:unset;margin:0 0 3px;padding:4px 8px;transform:translateY(-4.5px);font-family:'Hiragino Sans W6','Hiragino Sans',sans-serif;font-size:28px;line-height:normal}
 .trvis-with-remarks.hako-notes .remarks-heading strong{font-size:28px;letter-spacing:-.1px;font-weight:700}
 .trvis-with-remarks.hako-notes .remarks-heading button.native-open-toggle{float:right;display:grid;place-items:center;margin-left:0;width:40px;height:40px;padding:0;background:#fefefe;color:#aaa;border:0;border-radius:4px;box-shadow:1px 1px 2px #0006;transform:translate(0,1.5px)}
-.trvis-with-remarks.hako-notes .remarks-heading button.native-open-toggle span{display:block;font-family:TRViS-Material,sans-serif;font-size:40px;font-weight:400;line-height:1}
+.trvis-with-remarks.hako-notes .remarks-heading button.native-open-toggle span{display:block;font-size:40px;font-weight:400;line-height:1}
 .trvis-with-remarks.hako-notes .remarks-content{height:152px;padding:0 7px 7px;background:#fff;color:#333;line-height:1.2}
 :root[data-theme="dark"] .trvis-with-remarks.trvis-native-notes{background:#333}
 :root[data-theme="dark"] .trvis-with-remarks.trvis-native-notes .remarks-content{background:#252525}
@@ -148,7 +147,7 @@
   .trvis-native-controls button.native-start{letter-spacing:0}
   .trvis-native-controls button.native-start{display:flex;align-items:center;justify-content:center;gap:3px}
   .trvis-native-controls button.native-start .trvis-material-icon{font-size:36px;letter-spacing:0}
-  .trvis-material-icon{font-family:TRViS-Material;font-weight:400;font-size:36px;line-height:1}
+  .trvis-material-icon{font-weight:400;font-size:36px;line-height:1}
   .trvis-native-controls .native-operation-switch button .trvis-material-icon{font-size:25px}
   .trvis-timetable tbody td.time{position:relative}
   .trvis-timetable .native-time{display:inline-flex;width:120px;height:44px;vertical-align:middle;align-items:flex-end;justify-content:center;font-family:Helvetica,sans-serif}
@@ -177,7 +176,7 @@
   .trvis-native-controls .native-location-on-group{display:flex;align-items:center;justify-content:center;gap:0;transform:scaleX(.9)}
   .trvis-native-controls .native-location-on-group .trvis-material-icon{font-size:24px}
   .trvis-native-controls .native-location-off-label{display:inline-block;transform:translateY(-1px) scaleX(.9)}
-  .trvis-native-controls>.native-open-toggle span{display:block;font-family:TRViS-Material;font-size:40px;line-height:1}
+  .trvis-native-controls>.native-open-toggle span{display:block;font-size:40px;line-height:1}
   .trvis-native-preface>div:nth-child(3)>strong{position:relative;height:48px}
   .trvis-native-preface .car-count-value{position:absolute;left:50%;top:2.5px;font-size:30px;transform:translateX(-50%)}
   .trvis-native-preface>div:nth-child(3)>strong small{position:absolute;right:8px;bottom:0;font-size:18px}
@@ -198,7 +197,7 @@
   .trvis-native-notes h2{transform:translateY(-4.5px)}
   .trvis-native-notes h2 strong{letter-spacing:-.1px}
   .trvis-native-notes h2 button.native-open-toggle{width:40px;height:40px;display:grid;place-items:center;padding:0;background:#fefefe;color:#aaa;border-radius:4px;box-shadow:1px 1px 2px #0006;transform:translate(0,1.5px)}
-  .trvis-native-notes h2 button.native-open-toggle span{display:block;font-family:TRViS-Material;font-size:40px;font-weight:400;line-height:1}
+  .trvis-native-notes h2 button.native-open-toggle span{display:block;font-size:40px;font-weight:400;line-height:1}
   .trvis-native-notes .remarks-content{padding-top:0;line-height:1.2}
   .trvis-vertical.header-closed .trvis-native-preface{display:block;height:60px}
   .trvis-vertical.header-closed .trvis-native-preface>div:nth-child(-n+2){display:none}
@@ -535,3 +534,4 @@
 
 /* Keep moving boxes and drive-time labels underneath the sticky header. */
 .trvis-timetable thead{z-index:4}
+.trvis-icon{display:inline-block;vertical-align:top;flex:none}

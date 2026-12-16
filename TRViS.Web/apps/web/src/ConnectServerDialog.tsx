@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { materialIcons } from './materialIcons';
+import { Icon } from '@trvis/dtac';
 import { loadFromServer, serverHistory } from './loadFromServer';
 import type { TimetableSource } from './timetableSource';
 import './connect-server.css';
@@ -27,7 +27,7 @@ export function ConnectServerDialog({ english, onClose, onLoaded }: { english: b
   const close = () => { controller.current?.abort(); onClose(); };
   return <div className="connect-server-backdrop" role="presentation" onClick={close}>
     <div className={`connect-server-dialog ${english ? 'english' : 'japanese'}`} role="dialog" aria-modal="true" aria-label={english ? 'Load from Server' : 'サーバーから読み込み'} onClick={event => event.stopPropagation()}>
-      <div className="connect-server-heading"><h2>{english ? 'Load from Server' : 'サーバーから読み込み'}</h2><button type="button" className="web-material-icon" aria-label={english ? 'Close' : '閉じる'} onClick={close}>{materialIcons.close}</button></div>
+      <div className="connect-server-heading"><h2>{english ? 'Load from Server' : 'サーバーから読み込み'}</h2><button type="button" className="web-material-icon" aria-label={english ? 'Close' : '閉じる'} onClick={close}><Icon name="close" /></button></div>
       {!newConnection ? <div className="server-history-list"><p>{english ? 'Select a saved destination.' : '履歴から接続先を選択してください。'}</p>{history.map(url => <button type="button" key={url} disabled={busy} onClick={() => void connect(url, true)}><strong>{(() => { try { return new URL(url).host; } catch { return url; } })()}</strong><small>{url}</small></button>)}<button type="button" onClick={() => setNewConnection(true)}>{english ? '+ New connection' : '＋ 新規接続'}</button></div> : <form onSubmit={event => { event.preventDefault(); const url = new FormData(event.currentTarget).get('url'); if (url) void connect(String(url), keepHistory); }}>
         {history.length > 0 && <button type="button" onClick={() => setNewConnection(false)}>{english ? 'Back to history' : '履歴に戻る'}</button>}
         <label className="connect-server-url">URL<input name="url" type="url" required placeholder="https://example.com/timetable.json" disabled={busy} /></label>

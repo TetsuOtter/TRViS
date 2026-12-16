@@ -1,4 +1,4 @@
-import { expect, test, seedTimetable } from './test-fixtures';
+import { expect, test, seedTimetable, loadJson, connectServer } from './test-fixtures';
 import { PNG } from 'pngjs';
 
 test.beforeEach(async ({ page }) => {
@@ -58,7 +58,7 @@ test('BBCode bold italic text keeps the remarks body size in both tabs', async (
   await page.setViewportSize({ width: 744, height: 1133 });
   const sample = await page.evaluate(async () => (await fetch('/sample_data.json')).json());
   sample[0].Works[0].Trains[0].Remarks = sample[0].Works[0].Remarks;
-  await page.locator('input[type=file]').setInputFiles({ name: 'bbcode-size.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)) });
+  await loadJson(page, { name: 'bbcode-size.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)) });
   for (const tab of ['簡易ハコ', '時刻表']) {
     await page.getByRole('tab', { name: tab }).click();
     await page.getByRole('button', { name: '注意事項を開く' }).click();
@@ -76,7 +76,7 @@ test('BBCode emphasis keeps its host font size across timetable fields', async (
   const train = sample[0].Works[0].Trains[0];
   for (const field of ['TrainInfo', 'BeforeDeparture', 'BeginRemarks', 'Remarks']) train[field] = '[b][i]Probe[/i][/b]';
   for (const field of ['StationName', 'TrackName', 'Remarks']) train.TimetableRows[0][field] = '[b][i]Probe[/i][/b]';
-  await page.locator('input[type=file]').setInputFiles({ name: 'bbcode-fields.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)) });
+  await loadJson(page, { name: 'bbcode-fields.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)) });
   await page.getByRole('button', { name: '注意事項を開く' }).click();
   const emphasis = await page.locator('.trvis-viewer .trvis-rich-segment strong em').evaluateAll(elements => elements.map(element => {
     const segment = element.closest('.trvis-rich-segment')!;
@@ -125,8 +125,9 @@ test('iPad AppBar clock and actions keep one layout in both themes', async ({ pa
   expect(await clock.boundingBox()).toEqual(clockBox);
   expect(await page.getByRole('button', { name: '背景アイコンを切り替える' }).boundingBox()).toEqual(iconBox);
   expect(await page.getByRole('button', { name: '外観を切り替える' }).boundingBox()).toEqual(themeBox);
+  // Portrait phones use the same DTAC AppBar; the Web-only phone layout no longer exists.
   await page.setViewportSize({ width: 393, height: 852 });
-  await expect(clock).toBeHidden();
+  await expect(clock).toBeVisible();
 });
 
 test('AppBar clock updates its seconds while running', async ({ page }) => {
@@ -157,7 +158,7 @@ test('Hako station labels fit the header and remarks preserve the watermark posi
   for (const train of sample[0].Works[0].Trains) for (const row of train.TimetableRows) {
     if (row.StationName === '駅１') row.StationName = '新大阪市';
   }
-  await page.locator('input[type=file]').setInputFiles({ name: 'four-character-station.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)) });
+  await loadJson(page, { name: 'four-character-station.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)) });
   await page.getByRole('tab', { name: '簡易ハコ' }).click();
   const slots = await page.locator('.hako-vertical-station').evaluateAll(elements => elements.map(element => ({
     count: element.children.length,
@@ -187,7 +188,7 @@ test('MAUI rich text handles named colors, theme colors and BBCode tags', async 
   const sample = await page.evaluate(async () => (await fetch('/sample_data.json')).json());
   sample[0].Works[0].Remarks = '[b]太字[b=false]通常[/b][/b] [i]斜体[/i] [u]下線[u=false]解除[/u][/u] [s]取消[/s] [font="Hiragino Sans"]書体[/font] [color=red light=blue dark=aqua]切替[/color] [color=blue]ライトのみ[/color] [color dark=yellow]ダークのみ[/color] [unknown]本文[/unknown]';
   sample[0].Works[0].Remarks += String.raw` [b][i]交差[/b]斜体のみ[/i] \[b\]文字 [b]閉じなし`;
-  await page.locator('input[type=file]').setInputFiles({ name: 'rich-text.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)) });
+  await loadJson(page, { name: 'rich-text.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)) });
   await page.getByRole('tab', { name: '簡易ハコ' }).click();
   await page.getByRole('button', { name: '注意事項を開く' }).click();
   const content = page.locator('.hako-notes .remarks-content');
@@ -255,10 +256,10 @@ test('horizontal timetable uses the MAUI back and theme icons', async ({ page })
   await page.goto('/?seedHorizontal=1');
   await page.getByRole('button', { name: '電車時刻表' }).click();
   await expect(page.locator('.horizontal-app-page')).toBeVisible();
-  await expect(page.getByRole('button', { name: '戻る' })).toHaveText('\ue5c4');
-  await expect(page.getByRole('button', { name: '外観を切り替える' })).toHaveText('\ue51c');
+  await expect(page.getByRole('button', { name: '戻る' }).locator('svg[data-icon="arrowBack"]')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: '外観を切り替える' }).locator('svg[data-icon="darkMode"]')).toHaveCount(1);
   await page.getByRole('button', { name: '外観を切り替える' }).click();
-  await expect(page.getByRole('button', { name: '外観を切り替える' })).toHaveText('\ue518');
+  await expect(page.getByRole('button', { name: '外観を切り替える' }).locator('svg[data-icon="lightMode"]')).toHaveCount(1);
 });
 
 test('notification can expand and be acknowledged', async ({ page }) => {
@@ -281,9 +282,7 @@ test('receives and acknowledges a notification over WebSocket', async ({ page })
       if (data.MessageType === 'AcknowledgeNotification') acknowledged = data.Id;
     });
   });
-  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
-  await page.getByLabel('同期サーバー').fill('ws://127.0.0.1:8765/notices');
-  await page.getByRole('button', { name: '接続' }).click();
+  await connectServer(page, 'ws://127.0.0.1:8765/notices');
   await expect(page.locator('.notification-banner')).toContainText('Service notice');
   await page.locator('.notification-banner button').click();
   await expect(page.locator('.notification-banner')).toHaveCount(0);
@@ -298,9 +297,7 @@ test('notification body renders BBCode with theme colors', async ({ page }) => {
       }
     });
   });
-  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
-  await page.getByLabel('同期サーバー').fill('ws://127.0.0.1:8765/rich-notice');
-  await page.getByRole('button', { name: '接続' }).click();
+  await connectServer(page, 'ws://127.0.0.1:8765/rich-notice');
   await page.locator('.notification-banner strong').click();
   const body = page.locator('.notice-message p');
   await expect(body.locator('strong')).toHaveText('速度');
@@ -312,7 +309,7 @@ test('notification body renders BBCode with theme colors', async ({ page }) => {
 });
 
 test('imports a local JSON file', async ({ page }) => {
-  await page.locator('input[type=file]').setInputFiles({
+  await loadJson(page, {
     name: 'custom.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify([{ Id: 'g', Name: '試験グループ', Works: [{ Id: 'w', Name: '試験仕業', Trains: [{ Id: 't', TrainNumber: '123M', TimetableRows: [{ Id: 'r', StationName: '試験駅', Departure: '12:00:00' }] }] }] }])),
   });
@@ -322,11 +319,7 @@ test('imports a local JSON file', async ({ page }) => {
 
 test('polls HTTP sync and highlights the position', async ({ page }) => {
   await page.route('**/sync?*', route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ Location_m: 1, CanStart: true }) }));
-  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
-  await page.getByLabel('同期サーバー').fill('http://127.0.0.1:5173/sync');
-  await page.getByRole('button', { name: '接続' }).click();
-  await expect(page.locator('.connection-status')).toContainText('接続中');
-  await expect(page.locator('.current-station')).toContainText('駅１');
+  await connectServer(page, 'http://127.0.0.1:5173/sync');
   await expect(page.locator('[data-row-id="1"]')).toHaveClass(/current/);
 });
 
@@ -341,33 +334,34 @@ test('receives WebSocket timetable and selection', async ({ page }) => {
       }
     });
   });
-  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
-  await page.getByLabel('同期サーバー').fill('ws://127.0.0.1:8765/sync');
-  await page.getByRole('button', { name: '接続' }).click();
+  await connectServer(page, 'ws://127.0.0.1:8765/sync');
   await expect(page.locator('.title-bar h1')).toHaveText('777M');
   await expect(page.locator('.trvis-timetable tbody').first()).toContainText(/通\s*信\s*駅/);
-  await expect(page.locator('.current-station')).toContainText('通信駅');
+  await expect(page.locator('.trvis-timetable tr.current')).toContainText(/通\s*信\s*駅/);
 });
 
 test('uses browser GPS only after user action', async ({ page, context }) => {
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 35.650, longitude: 139.750 });
-  await expect(page.locator('.current-station')).toHaveCount(0);
-  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
-  await page.getByRole('button', { name: 'GPS開始' }).click();
-  await expect(page.locator('.current-station')).toContainText('駅１');
+  const controls = page.locator('.trvis-native-controls');
+  await expect(page.locator('tr.current')).toHaveCount(0);
+  await controls.getByRole('button', { name: '運行開始' }).click();
+  await controls.getByRole('button', { name: 'ON' }).click();
   await expect(page.locator('[data-row-id="1"]')).toHaveClass(/current/);
-  await page.getByRole('button', { name: 'GPS停止' }).click();
-  await expect(page.locator('.current-station')).toHaveCount(0);
+  await controls.getByRole('button', { name: '運行終了' }).click();
+  await expect(page.locator('tr.current')).toHaveCount(0);
 });
 
-test('iPad menu keeps data and connection controls accessible', async ({ page }) => {
+test('menu only offers timetable selection (settings and servers live on Home)', async ({ page }) => {
   await page.setViewportSize({ width: 744, height: 1133 });
   await page.getByRole('button', { name: 'メニュー' }).click();
-  await expect(page.getByLabel('同期サーバー')).toBeVisible();
   await expect(page.getByLabel('仕業グループ')).toBeVisible();
+  await expect(page.getByLabel('同期サーバー')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '設定' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'GPS開始' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'サンプルを読み込む' })).toHaveCount(0);
   await page.getByRole('button', { name: 'メニュー' }).click();
-  await expect(page.getByLabel('同期サーバー')).toBeHidden();
+  await expect(page.getByLabel('仕業グループ')).toBeHidden();
   await expect(page.locator('.trvis-timetable tbody tr[data-row-id]')).toHaveCount(18);
 });
 
@@ -379,11 +373,11 @@ test('iPad operation controls keep running and GPS as separate states', async ({
   await expect(controls.getByRole('button', { name: 'ON' })).toBeDisabled();
   await controls.getByRole('button', { name: '運行開始' }).click();
   await expect(controls.getByRole('button', { name: 'ON' })).toBeEnabled();
-  await expect(page.locator('.current-station')).toHaveCount(0);
+  await expect(page.locator('tr.current')).toHaveCount(0);
   await controls.getByRole('button', { name: 'ON' }).click();
-  await expect(page.locator('.current-station')).toContainText('駅１');
+  await expect(page.locator('[data-row-id="1"]')).toHaveClass(/current/);
   await controls.getByRole('button', { name: '運行終了' }).click();
-  await expect(page.locator('.current-station')).toHaveCount(0);
+  await expect(page.locator('tr.current')).toHaveCount(0);
   await expect(controls.getByRole('button', { name: 'ON' })).toBeDisabled();
 });
 
@@ -454,14 +448,14 @@ test('iPad remarks toggle is square and uses the MAUI icon directions', async ({
   expect(bounds).not.toBeNull();
   expect(bounds!.width).toBe(40);
   expect(bounds!.height).toBe(40);
-  await expect(page.getByRole('button', { name: '注意事項を閉じる' })).toHaveText('\ue5cf');
+  await expect(page.getByRole('button', { name: '注意事項を閉じる' }).locator('svg[data-icon="expandMore"]')).toHaveCount(1);
   await page.getByRole('button', { name: '注意事項を閉じる' }).click();
-  await expect(page.getByRole('button', { name: '注意事項を開く' })).toHaveText('\ue5ce');
+  await expect(page.getByRole('button', { name: '注意事項を開く' }).locator('svg[data-icon="expandLess"]')).toHaveCount(1);
 });
 
 test('iPad AppBar uses MAUI controls and toggles theme and watermark', async ({ page }) => {
   await page.setViewportSize({ width: 744, height: 1133 });
-  await expect(page.getByRole('button', { name: 'メニュー' })).toHaveText('\ue241');
+  await expect(page.getByRole('button', { name: 'メニュー' }).locator('svg[data-icon="menu"]')).toHaveCount(1);
   const icon = page.getByRole('button', { name: '背景アイコンを切り替える' });
   const theme = page.getByRole('button', { name: '外観を切り替える' });
   await expect(icon).toBeVisible();
@@ -479,7 +473,7 @@ test('iPad AppBar uses MAUI controls and toggles theme and watermark', async ({ 
 test('iPad departure notes keep two lines inside the MAUI row', async ({ page }) => {
   const sample = await (await page.request.get('/sample_data.json')).json();
   sample[0].Works[0].Trains[0].BeforeDeparture = '転線\n10分';
-  await page.locator('input[type=file]').setInputFiles({
+  await loadJson(page, {
     name: 'two-line.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)),
   });
   await page.setViewportSize({ width: 744, height: 1133 });

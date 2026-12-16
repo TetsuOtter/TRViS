@@ -14,6 +14,11 @@ export function saveTimetableSource(source: TimetableSource): void {
   current = source;
   try { sessionStorage.setItem('trvis-active-timetable', JSON.stringify(source)); } catch { /* Large attachments can stay in SPA memory. */ }
 }
+/** The viewer needs a timetable chosen on Home (or handed off by upload/server); otherwise Home is the entry screen. */
+export function hasActiveTimetable(): boolean {
+  if (readTimetableSource()) return true;
+  try { return Boolean(sessionStorage.getItem('trvis-upload') || sessionStorage.getItem('trvis-server-url')); } catch { return false; }
+}
 export function parseTimetableSource(value: unknown, name: string): TimetableSource {
   const groups = parseTimetableJson(value);
   if (!groups.length) throw new Error('仕業グループがありません');

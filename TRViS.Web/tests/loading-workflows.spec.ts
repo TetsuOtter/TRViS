@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './test-fixtures';
+import { expect, test, loadJson, spaNavigate, type Page } from './test-fixtures';
 import { QRCodeWriter, BarcodeFormat } from '@zxing/library';
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 test('empty means empty; settings gear and version are visible on Start', async ({ page }) => {
   let samples = 0; page.on('request', request => { if (request.url().endsWith('/sample_data.json')) samples++; });
   await page.goto('/');
-  await expect(page.locator('.empty-state')).toContainText('時刻表が開かれていません');
+  await expect(page.locator('.start-home-main-actions')).toBeVisible();
   await expect(page.locator('.trvis-timetable')).toHaveCount(0);
   await page.goto('/start');
   const settings = page.getByRole('link', { name: '設定', exact: true });
@@ -29,12 +29,11 @@ test('file button opens the browser picker directly and selected data survives S
   await expect(page.locator('.start-home-source')).toContainText('actual.json');
   await expect(page.getByRole('button', { name: 'Work Groupを変更', exact: true })).toBeVisible(); await page.getByRole('button', { name: '開く', exact: true }).click();
   await expect(page.locator('.title-bar h1')).toHaveText('700A');
-  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
-  await page.getByRole('link', { name: '設定', exact: true }).click();
+  await spaNavigate(page, '/settings');
   await page.getByRole('link', { name: '戻る', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Work Groupを変更', exact: true })).toContainText('実データのグループ');
   await page.getByRole('button', { name: '閉じる', exact: true }).click();
-  await page.goto('/'); await expect(page.locator('.empty-state')).toContainText('時刻表が開かれていません');
+  await page.goto('/'); await expect(page.locator('.start-home-main-actions')).toBeVisible();
 });
 
 async function serverDialog(page: Page, url: string) {
@@ -92,7 +91,7 @@ test('closing the server dialog aborts an in-flight load', async ({ page }) => {
   await serverDialog(page, 'http://127.0.0.1:5173/slow-timetable.json'); await request;
   await page.getByRole('button', { name: '閉じる', exact: true }).click(); release();
   await expect(page.locator('.connect-server-dialog')).toHaveCount(0);
-  await page.goto('/'); await expect(page.locator('.empty-state')).toContainText('時刻表が開かれていません');
+  await page.goto('/'); await expect(page.locator('.start-home-main-actions')).toBeVisible();
 });
 
 test('TRViS gzip data links use the same loader and show WorkGroup selection', async ({ page }) => {
@@ -154,7 +153,7 @@ test('PDF has no toolbar and supports two-finger pinch without zooming the AppBa
   await page.goto('/');
   const data = structuredClone(timetable);
   Object.assign(data[0].Works[0], { HasETrainTimetable: true, ETrainTimetableContentType: 3, ETrainTimetableContent: fs.readFileSync('tests/fixtures/timetable.pdf').toString('base64') });
-  await page.locator('input[type=file]').setInputFiles({ name: 'pinch.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
+  await loadJson(page, { name: 'pinch.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   await page.getByRole('button', { name: '電車時刻表', exact: true }).click();
   await expect(page.locator('.pdf-timetable')).toHaveAttribute('data-rendered', 'true');
   await expect(page.locator('.pdf-toolbar')).toHaveCount(0);
@@ -190,7 +189,7 @@ test('URL timetable uses a sandboxed iframe that cannot touch or navigate its pa
   await page.goto('/');
   const data = structuredClone(timetable);
   Object.assign(data[0].Works[0], { HasETrainTimetable: true, ETrainTimetableContentType: 1, ETrainTimetableContent: Buffer.from('http://127.0.0.1:5173/untrusted-viewer.html').toString('base64') });
-  await page.locator('input[type=file]').setInputFiles({ name: 'url.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
+  await loadJson(page, { name: 'url.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   await page.getByRole('button', { name: '電車時刻表', exact: true }).click();
   const iframe = page.locator('.horizontal-app-page iframe');
   await expect(iframe).toHaveAttribute('sandbox', 'allow-scripts');

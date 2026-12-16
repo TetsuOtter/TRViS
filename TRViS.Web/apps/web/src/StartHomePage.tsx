@@ -6,7 +6,8 @@ import { loadFromServer } from './loadFromServer';
 import { readTimetableSource, saveTimetableSource, parseTimetableSource, clearTimetableSource, type TimetableSource } from './timetableSource';
 import { ThirdPartyLicensesDialog } from './ThirdPartyLicensesDialog';
 import { PrivacyPolicyDialog } from './PrivacyPolicyDialog';
-import { materialIcons } from './materialIcons';
+import { Icon } from '@trvis/dtac';
+import { isEnglish } from './language';
 import { appHref, navigateApp } from './routes';
 import { version } from '../package.json';
 import './start-home.css';
@@ -27,7 +28,7 @@ export function StartHomePage({ onPrivacyAccepted }: { onPrivacyAccepted?: () =>
   const [serverIcon, setServerIcon] = useState<string | null>(null);
   const [theme] = useState(() => localStorage.getItem('trvis-theme') || 'system');
   const fileInput = useRef<HTMLInputElement>(null);
-  const english = navigator.language.toLowerCase().startsWith('en');
+  const english = isEnglish();
 
   useEffect(() => {
     const media = matchMedia('(prefers-color-scheme: dark)');
@@ -86,21 +87,21 @@ export function StartHomePage({ onPrivacyAccepted }: { onPrivacyAccepted?: () =>
   const selectedGroup = groups.find(group => group.Id === selectedGroupId);
 
   return <div className={`start-home ${mode}`}>
-    <header className="start-home-bar">TRViS<a className="start-home-settings start-home-material" href={appHref('/settings')} aria-label={english ? 'Settings' : '設定'} onClick={event => { event.preventDefault(); navigateApp('/settings'); }}>{materialIcons.settings}</a></header>
+    <header className="start-home-bar">TRViS{privacyAccepted && <a className="start-home-settings start-home-material" href={appHref('/settings')} aria-label={english ? 'Settings' : '設定'} onClick={event => { event.preventDefault(); navigateApp('/settings'); }}><Icon name="settings" /></a>}</header>
     <section className="start-home-hero" aria-label="TRViS">
       <img src={`${import.meta.env.BASE_URL}appiconfg.png`} alt="" />
       <strong>TRViS</strong>
     </section>
     {mode === 'start' && <div className="start-home-actions">
       <div className="start-home-primary-slot"><div className="start-home-main-actions">
-        <button type="button" className="server" aria-label={words.server} onClick={() => setModal('server')}><span className="start-home-material">{materialIcons.server}</span><span>{words.server}</span></button>
-        <button type="button" className="scan" aria-label={words.scan} onClick={() => setModal('scan')}><span className="start-home-material">{materialIcons.scan}</span><span>{words.scan}</span></button>
-        <button type="button" className="file" aria-label={words.file} onClick={() => fileInput.current?.click()}><span className="start-home-material">{materialIcons.file}</span><span>{words.file}</span></button>
-      </div>{!privacyAccepted && <button type="button" className="start-home-privacy-banner" onClick={() => setModal('privacy')}><span className="start-home-material warning">{materialIcons.warning}</span><span className="start-home-privacy-copy"><strong>{english ? 'Privacy policy consent required' : 'プライバシーポリシーへの同意が必要です'}</strong><small>{english ? 'To use the app, please review and accept the privacy policy.' : 'アプリを使用するには、プライバシーポリシーをご確認のうえ同意してください。'}</small></span><span className="start-home-material chevron">{materialIcons.chevron}</span></button>}</div>
+        <button type="button" className="server" aria-label={words.server} onClick={() => setModal('server')}><span className="start-home-material"><Icon name="server" /></span><span>{words.server}</span></button>
+        <button type="button" className="scan" aria-label={words.scan} onClick={() => setModal('scan')}><span className="start-home-material"><Icon name="scan" /></span><span>{words.scan}</span></button>
+        <button type="button" className="file" aria-label={words.file} onClick={() => fileInput.current?.click()}><span className="start-home-material"><Icon name="file" /></span><span>{words.file}</span></button>
+      </div>{!privacyAccepted && <button type="button" className="start-home-privacy-banner" onClick={() => setModal('privacy')}><span className="start-home-material warning"><Icon name="warning" /></span><span className="start-home-privacy-copy"><strong>{english ? 'Privacy policy consent required' : 'プライバシーポリシーへの同意が必要です'}</strong><small>{english ? 'To use the app, please review and accept the privacy policy.' : 'アプリを使用するには、プライバシーポリシーをご確認のうえ同意してください。'}</small></span><span className="start-home-material chevron"><Icon name="chevronRight" /></span></button>}</div>
       <button type="button" className="start-home-demo" disabled={!privacyAccepted} onClick={() => void startDemo()}>{words.demo}</button>
     </div>}
     {mode === 'home' && <div className="start-home-loaded">
-      <div className="start-home-source">{serverIcon ? <img className="start-home-source-icon" src={serverIcon} alt="" /> : <span className="start-home-flask start-home-material" aria-hidden="true">{materialIcons.demo}</span>}<span>{sourceName}</span></div>
+      <div className="start-home-source">{serverIcon ? <img className="start-home-source-icon" src={serverIcon} alt="" /> : <span className="start-home-flask start-home-material" aria-hidden="true"><Icon name="demo" /></span>}<span>{sourceName}</span></div>
       <div className={`start-home-groups ${selectedGroup ? 'picked' : ''}`}><h2>Work Group</h2>{selectedGroup ? <button type="button" className="start-home-selection-chip" aria-label={english ? 'Change Work Group' : 'Work Groupを変更'} onClick={() => { setSelectedGroupId(''); setSelectedWorkId(''); }}><span aria-hidden="true">✓</span><strong>{selectedGroup.Name}</strong><small>{english ? 'Change' : '変更'}</small></button> : <div className="start-home-group-list">{groups.map(group => <button type="button" key={group.Id} onClick={() => { setSelectedGroupId(group.Id); setSelectedWorkId(group.Works.length === 1 ? group.Works[0].Id : ''); }}><span>{group.Name}</span><small>{english ? 'Works' : 'Work 数'}: {group.Works.length}</small></button>)}</div>}</div>
       <div className={`start-home-works ${selectedGroup && !selectedWorkId ? 'choosing' : ''}`}><h2>Work</h2>{selectedGroup && (selectedWorkId ? <button type="button" className="start-home-selection-chip" aria-label={english ? 'Change Work' : 'Workを変更'} onClick={() => setSelectedWorkId('')}><span aria-hidden="true">✓</span><strong>{selectedGroup.Works.find(work => work.Id === selectedWorkId)?.Name}</strong><small>{english ? 'Change' : '変更'}</small></button> : <div className="start-home-work-list">{selectedGroup.Works.map(work => <button type="button" key={work.Id} onClick={() => setSelectedWorkId(work.Id)}><span>{work.Name}</span><small>{work.AffectDate && `${english ? 'Date' : '行路施行日'}: ${work.AffectDate.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1/$2/$3')} · `}{english ? 'Trains' : '列車数'}: {work.Trains.length}</small></button>)}</div>)}<div className="start-home-work-actions"><button type="button" onClick={() => { clearTimetableSource(); setGroups([]); setMode('start'); }}>{english ? 'Close' : '閉じる'}</button><button type="button" disabled={!selectedGroup || !selectedWorkId} onClick={() => {
         if (!selectedGroup || !selectedWorkId) return;

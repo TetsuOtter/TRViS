@@ -1,5 +1,5 @@
 import { trainRouteSummary, type Train } from '@trvis/core';
-import { test, expect, seedTimetable } from './test-fixtures';
+import { test, expect, seedTimetable, loadJson } from './test-fixtures';
 
 const train: Train = { Id: 'route', TrainNumber: 'Route123', Destination: '旧行先', TimetableRows: [
   { Id: 'info-first', StationName: '案内', IsInfoRow: true, Departure: '00:00' },
@@ -23,7 +23,7 @@ test('menu displays route instead of destination and searches endpoint names', a
     localStorage.setItem('trvis-privacy-version', '2026-12-crashlytics-v1');
   });
   await page.goto('/');
-  await page.locator('input[type=file]').setInputFiles({ name: 'route.json', mimeType: 'application/json',
+  await loadJson(page, { name: 'route.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify([{ Id: 'g', Name: 'Group', Works: [{ Id: 'w', Name: 'Work', Trains: [train] }] }])) });
   await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   await expect(page.locator('.train-route')).toHaveText('始発(08:02) ~ 終着(25:07)');

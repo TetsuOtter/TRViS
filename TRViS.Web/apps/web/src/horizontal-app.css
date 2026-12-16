@@ -1,7 +1,7 @@
 .horizontal-app-page{height:100vh;background:#fff;color:#fff;overflow:hidden}
 .horizontal-app-page header{height:82px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;background:linear-gradient(to bottom,#b8ceaa 0,#a4bf91 15px,#659346 40px,#609040 60px,#558833 82px)}
 .horizontal-app-page header strong{font-size:19px}.horizontal-app-page header button{position:absolute;bottom:5px;width:44px;height:40px;border:0;background:transparent;color:#fff;font-size:29px}
-.horizontal-app-page header button:first-child{left:7px}.horizontal-app-page header button:last-child{right:7px}.horizontal-theme-icon{font-family:TRViS-Material,sans-serif}
+.horizontal-app-page header button:first-child{left:7px}.horizontal-app-page header button:last-child{right:7px}
 .horizontal-app-page main{height:calc(100% - 82px);background:#fff;overflow:auto}
 .horizontal-app-page .trvis-attachment{width:100%;height:100%;padding:0;margin:0;background:#fff;border:0}
 .horizontal-app-page .trvis-attachment img,.horizontal-app-page .trvis-attachment iframe{max-width:100%;max-height:100%;object-fit:contain;border:0}
