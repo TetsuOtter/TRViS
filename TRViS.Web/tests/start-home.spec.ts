@@ -38,7 +38,7 @@ test('third-party licenses list shipped npm packages and fonts', async ({ page }
   await page.getByRole('button', { name: 'サードパーティライセンス' }).click();
   await expect(page.locator('.third-party-list button').filter({ hasText: 'pdfjs-dist' })).toBeVisible();
   const names = await page.locator('.third-party-list button span').allTextContents();
-  expect(names).toEqual(expect.arrayContaining(['Material Icons', 'Noto Sans JP', 'pdfjs-dist', 'react', 'react-dom', 'scheduler', 'firebase', '@firebase/analytics']));
+  expect(names).toEqual(expect.arrayContaining(['@material-design-icons/svg', 'Noto Sans JP', 'pdfjs-dist', 'react', 'react-dom', 'scheduler', 'firebase', '@firebase/analytics']));
   await page.locator('.third-party-list button').filter({ hasText: 'react-dom' }).click();
   await expect(page.locator('.third-party-detail pre')).toContainText('MIT License');
   await page.locator('.third-party-list button').filter({ hasText: 'Noto Sans JP' }).click();

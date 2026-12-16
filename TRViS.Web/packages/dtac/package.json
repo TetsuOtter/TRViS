@@ -10,10 +10,11 @@
     "./styles.css": "./dist/styles.css"
   },
   "scripts": {
-    "build": "tsup src/index.tsx --format esm --dts --clean && cp src/styles.css src/appiconfg.png src/NotoSansJP-Regular.ttf src/NotoSansJP-Bold.ttf dist/ && mkdir -p dist/HakoParts && cp src/HakoParts/hako.css dist/HakoParts/",
+    "build": "tsup && cp src/styles.css src/appiconfg.png src/NotoSansJP-Regular.ttf src/NotoSansJP-Bold.ttf dist/ && mkdir -p dist/HakoParts && cp src/HakoParts/hako.css dist/HakoParts/",
     "typecheck": "tsc --project tsconfig.json"
   },
   "dependencies": {
+    "@material-design-icons/svg": "^0.14.15",
     "@trvis/core": "0.1.0",
     "pdfjs-dist": "^6.5.438"
   },

@@ -299,7 +299,7 @@ test('notification body renders BBCode with theme colors', async ({ page }) => {
   });
   await connectServer(page, 'ws://127.0.0.1:8765/rich-notice');
   await page.locator('.notification-banner strong').click();
-  const body = page.locator('.notice-message p');
+  const body = page.locator('.notice-text');
   await expect(body.locator('strong')).toHaveText('速度');
   await expect(body).toHaveCSS('white-space', 'pre-line');
   await expect(body).toContainText('徐行');
