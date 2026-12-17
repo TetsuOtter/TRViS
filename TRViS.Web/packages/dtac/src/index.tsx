@@ -1,4 +1,5 @@
 export type { RendererProps, TimetableRenderer } from './types';
+export { Icon, type IconName } from './Icon';
 export { TimetableViewer } from './ViewHost';
 export { VerticalTimetable } from './VerticalStylePage';
 export { HakoDiagram } from './HakoParts/DiagramView';

@@ -7,7 +7,8 @@ for (const english of [false, true]) test.describe(english ? 'English withdrawal
     await page.goto('/start');
     await page.locator('.start-home-privacy-banner').click();
     await page.getByRole('button', { name: english ? 'Agree and save' : '同意して保存' }).click();
-    await page.goto('/settings');
+    await page.locator('.start-home-links button').first().click();
+    await expect(page.locator('.privacy-policy-dialog')).toBeVisible();
     await page.evaluate(() => document.body.dataset.documentToken = 'original');
     const withdraw = page.getByRole('button', { name: english ? 'Withdraw privacy policy consent' : 'プライバシーポリシーへの同意を取り消す' });
     const bounds = (await withdraw.boundingBox())!;
@@ -15,7 +16,7 @@ for (const english of [false, true]) test.describe(english ? 'English withdrawal
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
     page.once('dialog', dialog => { expect(dialog.message()).toContain(english ? 'reload' : '再読み込み'); void dialog.dismiss(); });
     await withdraw.click();
-    await expect(page.locator('.settings-page')).toBeVisible();
+    await expect(page.locator('.privacy-policy-dialog')).toBeVisible();
     await expect(page.locator('body')).toHaveAttribute('data-document-token', 'original');
     expect(await page.evaluate(() => localStorage.getItem('trvis-privacy-accepted'))).toBe('yes');
     const reload = page.waitForEvent('domcontentloaded');

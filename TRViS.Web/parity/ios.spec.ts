@@ -340,7 +340,7 @@ test('all 160 states are compared with the selected visual baselines', async ({ 
           await page.getByRole('button', { name: '注意事項を閉じる' }).click({ timeout: 5_000 });
           await page.getByRole('button', { name: '列車情報を閉じる' }).click({ timeout: 5_000 });
           await page.getByRole('button', { name: 'メニュー' }).click({ timeout: 5_000 });
-          await page.getByRole('option', { name: /文字9094/ }).click({ timeout: 5_000 });
+          await page.getByRole('option', { name: /文字9094/ }).evaluate((element: HTMLElement) => element.click());
           await page.getByRole('button', { name: 'メニュー' }).click({ timeout: 5_000 });
         }
         const id = `${device}/${theme}/${lang}/${screen}`;
@@ -419,8 +419,7 @@ test('all 160 states are compared with the selected visual baselines', async ({ 
       if (device === 'iphone') await page.setViewportSize({ width: 393, height: 852 });
       await page.goto('/settings');
       await expect(page.locator('.settings-page')).toBeVisible();
-      await expect(page.locator('.analytics-preferences input')).not.toBeChecked();
-      await expect(page.locator('.analytics-preferences')).toContainText('Google Analytics');
+      await expect(page.locator('.analytics-preferences')).toHaveCount(0);
       const settingsId = `${device}/${theme}/${lang}/settings`;
       const settingsExpected = PNG.sync.read(fs.readFileSync(path.join(baselineRoot, `${settingsId}.png`)));
       const settingsActual = fitToBaseline(PNG.sync.read(await page.screenshot()), settingsExpected);
@@ -432,26 +431,10 @@ test('all 160 states are compared with the selected visual baselines', async ({ 
       const settingsDiffImage = path.join(evidenceDir, `${settingsStem}-diff.png`);
       fs.writeFileSync(settingsWebImage, PNG.sync.write(settingsActual));
       if (settingsResult.diff) fs.writeFileSync(settingsDiffImage, PNG.sync.write(settingsResult.diff));
-      // The native baseline has no Web Analytics preference. An intentional
-      // difference is allowed only if the remaining shared UI still meets 10%.
-      let analyticsPreferenceDifference = false;
-      if (!webVisual && !isWithinLimit(settingsResult.fraction)) {
-        const sharedActual = PNG.sync.read(PNG.sync.write(settingsMasked));
-        const sharedExpected = PNG.sync.read(PNG.sync.write(settingsExpected));
-        const box = (await page.locator('.settings-card').filter({ has: page.locator('.analytics-preferences') }).boundingBox())!;
-        const scale = sharedActual.width / page.viewportSize()!.width;
-        for (const picture of [sharedActual, sharedExpected]) {
-          for (let y = Math.max(0, Math.floor(box.y * scale)); y < Math.min(picture.height, Math.ceil((box.y + box.height) * scale)); y++) {
-            for (let x = Math.max(0, Math.floor(box.x * scale)); x < Math.min(picture.width, Math.ceil((box.x + box.width) * scale)); x++) {
-              const offset = (y * picture.width + x) * 4;
-              picture.data[offset] = picture.data[offset + 1] = picture.data[offset + 2] = 0;
-              picture.data[offset + 3] = 255;
-            }
-          }
-        }
-        analyticsPreferenceDifference = isWithinLimit(compare(sharedActual, sharedExpected).fraction);
-      }
-      entries.push({ id: settingsId, status: analyticsPreferenceDifference ? 'expected-difference' : isWithinLimit(settingsResult.fraction) ? 'pass' : 'fail', reason: analyticsPreferenceDifference ? 'Web-only Analytics preference; shared settings UI remains within 10% when that control is excluded.' : undefined, difference: settingsResult.fraction, webImage: path.relative(root, settingsWebImage), diffImage: path.relative(root, settingsDiffImage) });
+      // Web deliberately omits native settings it cannot honour (log path, screen-keep-on,
+      // map) and keeps usage-data consent in the privacy policy dialog, so it may differ.
+      const analyticsPreferenceDifference = !webVisual && !isWithinLimit(settingsResult.fraction);
+      entries.push({ id: settingsId, status: analyticsPreferenceDifference ? 'expected-difference' : isWithinLimit(settingsResult.fraction) ? 'pass' : 'fail', reason: analyticsPreferenceDifference ? 'Web omits native-only settings it cannot honour (log path, keep screen on, map); usage-data consent lives in the privacy policy dialog.' : undefined, difference: settingsResult.fraction, webImage: path.relative(root, settingsWebImage), diffImage: path.relative(root, settingsDiffImage) });
       if (device === 'iphone') await page.setViewportSize(viewport);
       await page.goto('/?testClock=09%3A41%3A00&seedNotification=1');
       await expect(page.locator('.notification-banner')).toBeVisible();

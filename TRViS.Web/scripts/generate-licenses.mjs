@@ -62,7 +62,6 @@ for (const { name, directory } of [...packages.values()].sort((a, b) => a.name.l
 }
 
 for (const font of [
-  { id: 'Material Icons', resolvedVersion: '4.0.0', license: 'Apache-2.0', author: 'Google', projectUrl: 'https://github.com/google/material-design-icons', source: 'Apache-2.0' },
   { id: 'Noto Sans JP', resolvedVersion: '2.004', license: 'OFL-1.1', author: 'Google / Adobe', projectUrl: 'https://fonts.google.com/noto/specimen/Noto+Sans+JP', source: 'OFL-1.1' },
 ]) {
   const textFile = `${font.id.replaceAll(' ', '-')}.txt`;

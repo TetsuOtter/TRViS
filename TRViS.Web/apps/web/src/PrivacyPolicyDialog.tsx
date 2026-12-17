@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { materialIcons } from './materialIcons';
+import { Icon } from '@trvis/dtac';
 import './privacy-policy.css';
-import { applyAnalyticsConsent, hasAnalyticsConsent } from './analytics/consent';
+import { applyAnalyticsConsent, hasAnalyticsConsent, saveAnalyticsConsent } from './analytics/consent';
+import { clearPrivacyConsent, reloadAfterConsentChange } from './privacyConsent';
 import { analyticsCopy } from './analytics/copy';
 
 function PolicyContent({ source }: { source: string }) {
@@ -14,7 +15,7 @@ function PolicyContent({ source }: { source: string }) {
   })}</>;
 }
 
-export function PrivacyPolicyDialog({ english, onAgree, onClose }: { english: boolean; accepted: boolean; onAgree: () => void; onClose: () => void }) {
+export function PrivacyPolicyDialog({ english, accepted, onAgree, onClose }: { english: boolean; accepted: boolean; onAgree: () => void; onClose: () => void }) {
   const [policy, setPolicy] = useState('');
   const [error, setError] = useState(false);
   const [analytics, setAnalytics] = useState(hasAnalyticsConsent);
@@ -41,9 +42,12 @@ export function PrivacyPolicyDialog({ english, onAgree, onClose }: { english: bo
     return () => { active = false; };
   }, []);
   return <div className={`privacy-policy-dialog ${english ? 'english' : 'japanese'}`} lang={english ? 'en' : 'ja'} role="dialog" aria-modal="true" aria-label={words.title}>
-    <header><strong>{words.title}</strong><button type="button" className="web-material-icon" aria-label={words.close} onClick={onClose}>{materialIcons.close}</button></header>
+    <header><strong>{words.title}</strong><button type="button" className="web-material-icon" aria-label={words.close} onClick={onClose}><Icon name="close" /></button></header>
     <p className="privacy-desc">{words.description}<br />{words.optional}</p>
     <div className="privacy-document" lang="ja">{error ? <p role="alert" lang={english ? 'en' : 'ja'}>{words.error}</p> : policy ? <PolicyContent source={policy} /> : <p role="status" lang={english ? 'en' : 'ja'}>{words.loading}</p>}</div>
-    <div className="privacy-settings"><label>{analyticsWords.permission}<input type="checkbox" checked={analytics} onChange={event => setAnalytics(event.target.checked)} /><span /></label><p>{analyticsWords.change}</p><div className="privacy-actions"><button type="button" disabled={!policy || error} onClick={() => { if (applyAnalyticsConsent(analytics, english)) onAgree(); else setAnalytics(hasAnalyticsConsent()); }}>{words.agree}</button></div></div>
+    <div className="privacy-settings"><label>{analyticsWords.permission}<input type="checkbox" checked={analytics} onChange={event => setAnalytics(event.target.checked)} /><span /></label><p>{analyticsWords.change}</p><div className="privacy-actions"><button type="button" disabled={!policy || error} onClick={() => { if (applyAnalyticsConsent(analytics, english)) onAgree(); else setAnalytics(hasAnalyticsConsent()); }}>{words.agree}</button></div>{accepted && <button type="button" className="withdraw-privacy-consent" onClick={() => {
+      if (!window.confirm(analyticsWords.withdrawConfirm)) return;
+      clearPrivacyConsent(); saveAnalyticsConsent(false); reloadAfterConsentChange();
+    }}>{analyticsWords.withdraw}</button>}</div>
   </div>;
 }

@@ -32,3 +32,5 @@
  .privacy-policy-dialog.english .privacy-settings{width:100%;max-width:330px;height:auto;min-height:132px;font-size:12px}
  .privacy-policy-dialog.english .privacy-actions button{height:40px}
 }
+
+.withdraw-privacy-consent{display:block;margin-top:12px;max-width:100%;padding:8px;border:1px solid #888;border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}

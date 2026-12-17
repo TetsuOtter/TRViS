@@ -23,7 +23,7 @@ test('mobile portrait dialogs remain usable in light mode', async ({ page }) => 
   await page.getByRole('button', { name: '同意して保存' }).click();
   await page.locator('.start-home-main-actions .server').click();
   await expect(page.locator('.connect-server-dialog')).toBeVisible();
-  await expect(page.locator('.connect-server-heading button')).toHaveText('\ue5cd');
+  await expect(page.locator('.connect-server-heading button').locator('svg[data-icon="close"]')).toHaveCount(1);
   await expect(page.locator('.connect-server-submit')).toBeVisible();
   await page.locator('.connect-server-heading button').click();
   const chooser = page.waitForEvent('filechooser');
@@ -38,7 +38,7 @@ test('third-party licenses list shipped npm packages and fonts', async ({ page }
   await page.getByRole('button', { name: 'サードパーティライセンス' }).click();
   await expect(page.locator('.third-party-list button').filter({ hasText: 'pdfjs-dist' })).toBeVisible();
   const names = await page.locator('.third-party-list button span').allTextContents();
-  expect(names).toEqual(expect.arrayContaining(['Material Icons', 'Noto Sans JP', 'pdfjs-dist', 'react', 'react-dom', 'scheduler', 'firebase', '@firebase/analytics']));
+  expect(names).toEqual(expect.arrayContaining(['@material-design-icons/svg', 'Noto Sans JP', 'pdfjs-dist', 'react', 'react-dom', 'scheduler', 'firebase', '@firebase/analytics']));
   await page.locator('.third-party-list button').filter({ hasText: 'react-dom' }).click();
   await expect(page.locator('.third-party-detail pre')).toContainText('MIT License');
   await page.locator('.third-party-list button').filter({ hasText: 'Noto Sans JP' }).click();
@@ -72,15 +72,14 @@ test('mobile portrait start actions wrap inside the iOS button layout', async ({
   await expect(page.getByRole('button', { name: 'スキャン' })).toBeVisible();
 });
 
-test('start and home use the MAUI Material Icons glyphs', async ({ page }) => {
+test('start and home use the MAUI Material Icons as SVG', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });
   await page.addInitScript(() => { localStorage.setItem('trvis-privacy-accepted', 'yes'); localStorage.setItem('trvis-privacy-version', '2026-12-crashlytics-v1'); });
   await page.goto('/start');
-  await expect(page.locator('.start-home-main-actions .server .start-home-material')).toHaveText('\ue875');
-  await expect(page.locator('.start-home-main-actions .scan .start-home-material')).toHaveText('\uf206');
-  await expect(page.locator('.start-home-main-actions .file .start-home-material')).toHaveText('\ue873');
+  await expect(page.locator('.start-home-main-actions .server .start-home-material').locator('svg[data-icon="server"]')).toHaveCount(1);
+  await expect(page.locator('.start-home-main-actions .scan .start-home-material').locator('svg[data-icon="scan"]')).toHaveCount(1);
+  await expect(page.locator('.start-home-main-actions .file .start-home-material').locator('svg[data-icon="file"]')).toHaveCount(1);
   await page.locator('.start-home-demo').click();
-  await expect(page.locator('.start-home-settings')).toHaveText('\ue8b8');
-  await expect(page.locator('.start-home-flask')).toHaveText('\uea4b');
-  await expect(page.locator('.start-home-flask')).toHaveCSS('font-family', /TRViS-Material/);
-});
+  await expect(page.locator('.start-home-settings').locator('svg[data-icon="settings"]')).toHaveCount(1);
+  await expect(page.locator('.start-home-flask').locator('svg[data-icon="demo"]')).toHaveCount(1);
+  });

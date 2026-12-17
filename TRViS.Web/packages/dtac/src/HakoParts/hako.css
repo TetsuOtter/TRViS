@@ -22,7 +22,7 @@
 .hako-boundary-times .hako-time{height:22px}.hako-time small{font-size:.62em;vertical-align:baseline}
 .hako-simple-rows{display:none}
 .hako-notes{height:64px;position:absolute;left:0;right:0;bottom:0;background:#333;color:#fff;padding:8px 16px 0;z-index:4}
-.hako-notes .remarks-heading{display:flex;align-items:flex-start;margin:0;font-size:24px}.hako-notes .remarks-heading strong{font-size:24px;letter-spacing:.16em;font-weight:700}.hako-notes button.native-open-toggle{margin-left:auto;width:40px;height:40px;border:0;border-radius:5px;background:#fff;color:#aaa;box-shadow:0 2px 4px #0003;padding:0;display:grid;place-items:center}.hako-notes button span{font-family:TRViS-Material,sans-serif;font-size:40px;line-height:1}
+.hako-notes .remarks-heading{display:flex;align-items:flex-start;margin:0;font-size:24px}.hako-notes .remarks-heading strong{font-size:24px;letter-spacing:.16em;font-weight:700}.hako-notes button.native-open-toggle{margin-left:auto;width:40px;height:40px;border:0;border-radius:5px;background:#fff;color:#aaa;box-shadow:0 2px 4px #0003;padding:0;display:grid;place-items:center}.hako-notes button span{font-size:40px;line-height:1}
 .trvis-hako.remarks-open .hako-notes{height:244px;padding-left:8px;padding-right:8px}.trvis-hako.remarks-open .remarks-heading{height:56px}
 .hako-notes .remarks-content{height:152px;overflow:auto;background:#fff;color:#222;margin-top:0;padding:8px;white-space:pre-line;font-size:15px}
 :root[data-theme="dark"] .trvis-hako{--hako-bg:#252525;--hako-fg:#fff;--hako-header:#3d3d3d}

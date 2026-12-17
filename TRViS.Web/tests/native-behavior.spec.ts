@@ -1,4 +1,4 @@
-import { expect, test, seedTimetable, type Page } from './test-fixtures';
+import { expect, test, seedTimetable, loadJson, type Page } from './test-fixtures';
 import fs from 'node:fs';
 
 async function selectTrain(page: Page, number: string) {
@@ -191,7 +191,7 @@ test('PDF.js renders all PDF pages, zooms, and fills the area below AppBar in da
   page.on('pageerror', error => errors.push(error.message));
   const sample = await page.evaluate(async () => (await fetch('/sample_data.json')).json());
   Object.assign(sample[0].Works[0], { HasETrainTimetable: true, ETrainTimetableContentType: 3, ETrainTimetableContent: fs.readFileSync('tests/fixtures/timetable.pdf').toString('base64') });
-  await page.locator('input[type=file]').setInputFiles({ name: 'pdf.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)) });
+  await loadJson(page, { name: 'pdf.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)) });
   await page.setViewportSize({ width: 852, height: 393 });
   await page.getByRole('button', { name: '外観を切り替える' }).click();
   await page.getByRole('button', { name: '電車時刻表' }).click();
