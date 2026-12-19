@@ -417,10 +417,10 @@ public partial class AppShell : Shell
 			// Compare by area, not width/height, since UIScreen.Bounds does not
 			// necessarily rotate with the window's current orientation.
 			// ref: https://developer.apple.com/videos/play/wwdc2025/282 (Make your UIKit app more flexible)
-			if (OperatingSystem.IsIOSVersionAtLeast(26))
+			if (OperatingSystem.IsIOSVersionAtLeast(26) && UIWindow.WindowScene is { } windowScene)
 			{
 				CGSize windowSize = UIWindow.Frame.Size;
-				CGSize screenSize = (UIWindow.WindowScene?.Screen ?? UIKit.UIScreen.MainScreen).Bounds.Size;
+				CGSize screenSize = windowScene.Screen.Bounds.Size;
 				bool isTiledOrFloating = Math.Abs(windowSize.Width * windowSize.Height - screenSize.Width * screenSize.Height) > 1.0;
 				double cornerAwareLeft = 0, cornerAwareTop = 0;
 				if (isTiledOrFloating)

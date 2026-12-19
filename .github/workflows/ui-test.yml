@@ -62,20 +62,11 @@ on:
 
 env:
   # .NET / tooling versions
-  SDK_VERSION: "10.0.x"
+  SDK_VERSION: "10.0.405"
   NODE_VERSION: "24"
-  # Xcode 26.5 is still beta / unavailable on the macos-26 runner image, so
-  # the workload (not the toolchain) is what gets pinned: /global.json fixes
-  # the workload set to 10.0.204.1 (Microsoft.iOS 26.4.10259), which this
-  # Xcode 26.4.1 satisfies. 10.0.204.1 is the .NET 10.0.2xx-band workload set
-  # that resolves the IDENTICAL iOS 26.4.10259 / MAUI 10.0.20 components as the
-  # earlier 10.0.108.1 label, but — unlike 10.0.108.1 — is actually published
-  # and `dotnet workload restore`-installable on current SDK / runner tooling
-  # (10.0.108.1 could not be installed locally nor restored on the runner, only
-  # the resolved component versions are what affect the build & screenshots, and
-  # those are unchanged). Bumping Xcode to 26.5 to chase the unpinned workload's
-  # 26.5.x manifest is not viable until the runner ships a stable Xcode 26.5.
-  XCODE_VERSION: "26.4.1"
+  # Keep this aligned with global.json's Xcode 27.2 workload set.
+  XCODE_VERSION: "27.2"
+  IOS_SIM_RUNTIME: com.apple.CoreSimulator.SimRuntime.iOS-27-2
   # Project paths
   CSPROJ_PATH: ./TRViS/TRViS.csproj
   UITESTS_CSPROJ_PATH: ./TRViS.UITests/TRViS.UITests.csproj
@@ -576,7 +567,7 @@ jobs:
   # runner-minutes instead of ~90.
   # ─────────────────────────────────────────────
   build-ios:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
 
     steps:
@@ -875,7 +866,7 @@ jobs:
   # Runs in parallel with ui-test-apple-screenshot after build-ios.
   # ─────────────────────────────────────────────
   ui-test-apple-xcuitest-ios:
-    runs-on: macos-26
+    runs-on: xcode-27
     # A successful main run currently takes about 18.5 minutes. A 20-minute
     # ceiling leaves too little room for normal simulator variance and cancels
     # the suite while tests are still passing.
@@ -896,11 +887,11 @@ jobs:
 
       - name: Download iOS simulator runtime (if needed)
         run: |
-          if xcrun simctl list runtimes | grep -E '^\s*iOS ' | grep -qv 'unavailable'; then
+          if xcrun simctl list runtimes | grep -F '${{ env.IOS_SIM_RUNTIME }}' | grep -qv 'unavailable'; then
             echo "iOS simulator runtime already available."
           else
             echo "No iOS simulator runtime found. Downloading..."
-            xcodebuild -downloadPlatform iOS
+            xcodebuild -downloadPlatform iOS -buildVersion 27.2
           fi
           xcrun simctl list runtimes
 
@@ -920,15 +911,8 @@ jobs:
       - name: Create and boot iOS simulator
         run: |
           set -euo pipefail
-          # Use the first available iOS runtime on the runner.
-          # xcrun simctl list runtimes outputs lines like:
-          #   iOS 26.4 (26.4.1 - 23E254a) - com.apple.CoreSimulator.SimRuntime.iOS-26-4
-          # Pick the last (highest) iOS runtime identifier.
-          RUNTIME=$(xcrun simctl list runtimes \
-            | grep -E '^\s*iOS ' \
-            | grep -v 'unavailable' \
-            | tail -1 \
-            | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]+')
+          # Exercise scene lifecycle on the pinned iOS 27 runtime.
+          RUNTIME="${{ env.IOS_SIM_RUNTIME }}"
           echo "Runtime: $RUNTIME"
           SIM_UDID=$(xcrun simctl create "xcuitest-ci-iPhone16" \
             "com.apple.CoreSimulator.SimDeviceType.iPhone-16" \
@@ -1016,7 +1000,7 @@ jobs:
   # is damaged". Ad-hoc re-signing between build and test silences this.
   # ─────────────────────────────────────────────
   ui-test-apple-xcuitest-catalyst:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
 
     steps:
@@ -1149,7 +1133,7 @@ jobs:
   # Depends on build-ios to avoid a double MAUI rebuild.
   # ─────────────────────────────────────────────
   ui-test-apple-screenshot:
-    runs-on: macos-26
+    runs-on: xcode-27
     # 4 combos × ~90 s each + simulator boot + install + xcodegen overhead.
     # The iPad mini A17 is a second sequential pass (SKIP_BUILD=true reuses
     # the simulator binary but boots a new device). 60 min gives comfortable
@@ -1186,11 +1170,11 @@ jobs:
 
       - name: Download iOS simulator runtime (if needed)
         run: |
-          if xcrun simctl list runtimes | grep -E '^\s*iOS ' | grep -qv 'unavailable'; then
+          if xcrun simctl list runtimes | grep -F '${{ env.IOS_SIM_RUNTIME }}' | grep -qv 'unavailable'; then
             echo "iOS simulator runtime already available."
           else
             echo "No iOS simulator runtime found. Downloading..."
-            xcodebuild -downloadPlatform iOS
+            xcodebuild -downloadPlatform iOS -buildVersion 27.2
             echo "Download complete."
           fi
           xcrun simctl list runtimes
@@ -1222,11 +1206,7 @@ jobs:
               SIM_NAME="xcuitest-screenshot-ipad-mini-a17"
               ;;
           esac
-          RUNTIME=$(xcrun simctl list runtimes \
-            | grep -E '^\s*iOS ' \
-            | grep -v 'unavailable' \
-            | tail -1 \
-            | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]+')
+          RUNTIME="${{ env.IOS_SIM_RUNTIME }}"
           echo "Runtime: $RUNTIME"
           SIM_UDID=$(xcrun simctl create "$SIM_NAME" "$DEVICE_TYPE" "$RUNTIME")
           echo "SIM_UDID=$SIM_UDID" >> "$GITHUB_ENV"

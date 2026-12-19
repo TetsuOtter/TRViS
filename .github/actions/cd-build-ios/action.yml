@@ -120,7 +120,6 @@ runs:
     - name: Build
       shell: bash
       env:
-        DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
         ACTOOL_SKIP_SIMULATOR_RUNTIME_CHECK: true
         DOTNET_CLI_UI_LANGUAGE: en-US
         ACTOOL_DISABLE: true

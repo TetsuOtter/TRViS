@@ -19,7 +19,7 @@
 # Prerequisites (macOS):
 #   brew install xcodegen
 #   xcode-select --install  (Command Line Tools)
-#   Xcode 15+ installed and active via xcode-select
+#   Xcode 27.2 installed and active via xcode-select
 #
 # iOS: the MAUI debug build for iossimulator-arm64 is installed into the
 #   booted simulator and XCUITest drives it via xctest bundle.
