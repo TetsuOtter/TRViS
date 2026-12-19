@@ -186,7 +186,7 @@ jobs:
       )
     needs:
       - get-version
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     env:
       WITHOUT_ANDROID: true
@@ -201,12 +201,12 @@ jobs:
           IOS_DSYM_PATH: ./TRViS/bin/Release/net10.0-ios/ios-arm64
           IPA_PATH: ./out/TRViS.ipa
           OUTPUT_DIR: ./out
-          SDK_VERSION: "10.0.x"
+          SDK_VERSION: "10.0.405"
           TARGET_FRAMEWORK: net10.0-ios
           TARGET_RUNTIME: ios-arm64
           THIRD_PARTY_LICENSE_INFO_DIR: ./TRViS/Resources/Raw/licenses
           THIRD_PARTY_LICENSE_LIST_NAME: license_list
-          XCODE_VERSION: "26.4"
+          XCODE_VERSION: "27.2"
           PROVISIONING_PROFILE: ${{ secrets.PROVISIONING_PROFILE }}
           P12_FILE_BASE64: ${{ secrets.P12_FILE_BASE64 }}
           P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
@@ -237,7 +237,7 @@ jobs:
           APK_PATH: ./out/dev.t0r.trvis-Signed.apk
           CSPROJ_PATH: ./TRViS/TRViS.csproj
           OUTPUT_DIR: ./out
-          SDK_VERSION: "10.0.x"
+          SDK_VERSION: "10.0.405"
           TARGET_FRAMEWORK_ANDROID: net10.0-android
           THIRD_PARTY_LICENSE_INFO_DIR: ./TRViS/Resources/Raw/licenses
           THIRD_PARTY_LICENSE_LIST_NAME: license_list
@@ -258,7 +258,7 @@ jobs:
       )
     needs:
       - get-version
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     env:
       WITHOUT_ANDROID: true
@@ -271,12 +271,12 @@ jobs:
           CSPROJ_PATH: ./TRViS/TRViS.csproj
           OUTPUT_DIR: ./out
           PKG_PATH: ./out/TRViS.pkg
-          SDK_VERSION: "10.0.x"
+          SDK_VERSION: "10.0.405"
           TARGET_FRAMEWORK_MAC: net10.0-maccatalyst
           TARGET_RUNTIME_MAC: osx
           THIRD_PARTY_LICENSE_INFO_DIR: ./TRViS/Resources/Raw/licenses
           THIRD_PARTY_LICENSE_LIST_NAME: license_list
-          XCODE_VERSION: "26.4"
+          XCODE_VERSION: "27.2"
           PROVISIONING_PROFILE_MAC: ${{ secrets.PROVISIONING_PROFILE_MAC }}
           P12_FILE_MAC_APP_BASE64: ${{ secrets.P12_FILE_MAC_APP_BASE64 }}
           P12_PASSWORD_MAC_APP: ${{ secrets.P12_PASSWORD_MAC_APP }}
@@ -313,7 +313,7 @@ jobs:
           ASSET_NAME_WIN_X86_SELF_CONTAINED: TRViS-win-x86-self-contained
           CSPROJ_PATH: ./TRViS/TRViS.csproj
           OUTPUT_DIR: ./out
-          SDK_VERSION: "10.0.x"
+          SDK_VERSION: "10.0.405"
           TARGET_FRAMEWORK_WIN: net10.0-windows10.0.19041.0
           TARGET_RUNTIME_WINX64: win-x64
           TARGET_RUNTIME_WINX86: win-x86

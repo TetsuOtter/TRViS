@@ -59,7 +59,7 @@ jobs:
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "10.0.405"
 
       - name: Restore test projects
         run: |

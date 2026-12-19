@@ -1,5 +1,7 @@
 {
   "sdk": {
-    "workloadVersion": "10.0.204.1"
+    "version": "10.0.405",
+    "rollForward": "latestPatch",
+    "workloadVersion": "10.0.405.1"
   }
 }

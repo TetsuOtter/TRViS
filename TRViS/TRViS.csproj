@@ -25,19 +25,19 @@
 		     QR scanner backend can be used unconditionally on iOS; see the
 		     in-app QR scanner note below. -->
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.1</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
+		<!-- The Xcode 27 Mac Catalyst SDK requires macOS 14 (Catalyst 17.0). -->
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
 		<IsAotCompatible>true</IsAotCompatible>
-		<MauiVersion>10.0.41</MauiVersion>
+		<MauiVersion>10.0.130</MauiVersion>
 		<!-- The neutral AppResources.resx is authored in English; declaring it lets
 		     the runtime use the main assembly directly for "en" without an extra
 		     satellite, and falls back to English for any key not yet translated. -->
 		<NeutralLanguage>en</NeutralLanguage>
 		<NoWarn>$(NoWarn);NU1608</NoWarn>
-		<ValidateXcodeVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' or $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">false</ValidateXcodeVersion>
 		<!-- In-app QR scanner is phone-only. Android and iOS both use
 		     BarcodeScanning.Native.Maui (requires iOS 15.1). The scan page is
 		     compiled only for phone TFMs; desktop keeps the manual-URL flow.
