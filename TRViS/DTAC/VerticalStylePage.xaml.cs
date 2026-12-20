@@ -180,14 +180,19 @@ public partial class VerticalStylePage : ContentView
 		if (DeviceInfo.Current.Idiom == DeviceIdiom.Phone || DeviceInfo.Current.Idiom == DeviceIdiom.Unknown)
 		{
 			logger.Info("Device is Phone or Unknown -> make it to fill-scrollable");
-			this.Content.VerticalOptions = LayoutOptions.Start;
+			// Detach before reparenting. Replacing Content after assigning the grid
+			// to the ScrollView otherwise clears its new Parent, breaking resource
+			// propagation (including AppThemeBinding) on phones.
+			var content = Content;
+			Content = null;
+			content.VerticalOptions = LayoutOptions.Start;
 			_phoneOuterScrollView = new ScrollView()
 			{
 				// Inner TimetableAreaScrollView is hidden on Phone; expose this
 				// outer wrapper under the same id so UI tests can locate the
 				// active scroll container regardless of idiom.
 				AutomationId = "DTAC.TimetableScrollView",
-				Content = this.Content,
+				Content = content,
 			};
 			Content = _phoneOuterScrollView;
 			DTACElementStyles.DefaultBGColor.Apply(Content, BackgroundColorProperty);
